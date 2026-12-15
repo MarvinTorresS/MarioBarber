@@ -1,0 +1,16 @@
+{
+  "name": "Mario Barber",
+  "logo": "logo.svg",
+  "mascot": {
+    "sprite": "mascot.svg",
+    "frameWidth": 32,
+    "frameCount": 4,
+    "fps": 8
+  },
+  "sounds": {},
+  "colors": {
+    "primary": "#C8102E",
+    "accent": "#1F4E9C",
+    "background": "#FFF8E7"
+  }
+}
