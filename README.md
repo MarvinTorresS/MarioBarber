@@ -1,69 +1,82 @@
-# Mario Barber — Appointment Booking
+# Mario Barber — Agendamiento de citas
 
-A simple, automated booking platform for a neighborhood barbershop. It replaces
-the paper notebook the barber used to track appointments: clients pick an open
-slot in seconds, double bookings become impossible, and the barber manages the
-day's agenda from any device.
+Una plataforma sencilla y automatizada de reservas para una barbería de barrio.
+Reemplaza el bloc de notas donde el barbero anotaba las citas: los clientes
+eligen un turno libre en segundos, los choques de horario se vuelven imposibles
+y el barbero administra la agenda del día desde cualquier dispositivo.
 
-> Status: project bootstrap. See the [roadmap](#roadmap) for what comes next.
+> Estado: arranque del proyecto. Consulta la [hoja de ruta](#hoja-de-ruta) para
+> ver lo que sigue.
 
-## Features (planned)
+## Funcionalidades (planeadas)
 
-- **Online booking** — clients see only the slots that are actually free.
-- **No overlaps** — the schedule enforces working hours, service durations and
-  breaks, so two appointments can never collide.
-- **Barber dashboard** — a mobile-first daily view to confirm, move or cancel
-  appointments.
-- **Themeable UI** — logo, colors, mascot sprite and sounds come from a theme
-  manifest, so the look can change without touching application code.
+- **Reserva en línea** — los clientes solo ven los turnos que de verdad están
+  libres.
+- **Sin choques de horario** — la agenda respeta el horario de atención, la
+  duración de cada servicio y los descansos, así que dos citas nunca se
+  pueden cruzar.
+- **Panel de Mario** — una vista diaria pensada para el celular para crear,
+  confirmar, mover o cancelar citas.
+- **Interfaz personalizable (temas)** — el logo, los colores, la mascota y los
+  sonidos vienen de un manifiesto de tema, así que la apariencia puede cambiar
+  sin tocar el código de la aplicación.
 
-## Tech stack
+### Horario de atención
 
-| Area      | Choice                                     |
-| --------- | ------------------------------------------ |
-| Framework | Next.js (App Router) + React               |
-| Language  | TypeScript (strict)                        |
-| Styling   | Tailwind CSS                               |
-| Quality   | ESLint, Prettier (+ Tailwind class sorter) |
-| Testing   | Vitest                                     |
-| CI        | GitHub Actions (lint, typecheck, test)     |
+- **Lunes a sábado, de 9:00 a 19:30.**
+- Turnos de **30 minutos**.
+- Todas las fechas y horas se manejan en la zona horaria
+  **`America/Costa_Rica`**.
 
-## Project structure
+## Stack tecnológico
+
+| Área       | Elección                                          |
+| ---------- | ------------------------------------------------- |
+| Framework  | Next.js (App Router) + React                      |
+| Lenguaje   | TypeScript (modo strict)                          |
+| Estilos    | Tailwind CSS                                      |
+| Calidad    | ESLint, Prettier (+ ordenador de clases Tailwind) |
+| Validación | Zod                                               |
+| Fechas     | date-fns + `@date-fns/tz`                         |
+| Pruebas    | Vitest                                            |
+| CI         | GitHub Actions (lint, typecheck, test)            |
+
+## Estructura del proyecto
 
 ```
 src/
   app/
-    (public)/booking/      # client-facing booking flow
-    (admin)/dashboard/     # barber dashboard
+    (public)/booking/      # flujo de reserva para clientes
+    (admin)/dashboard/     # panel del barbero
   features/
-    booking/               # booking feature (vertical slice)
-      domain/              #   entities and business rules, framework-free
-      application/         #   use cases
-      infrastructure/      #   persistence and external services
-      ui/                  #   React components
-    schedule/              # working hours and availability (same layers)
-  theme/                   # theme contract and loader
-  lib/                     # shared utilities
-db/migrations/             # database migrations
-tests/e2e/                 # end-to-end tests
-public/themes/default/     # default theme: manifest, logo, sprite, sounds
+    booking/               # funcionalidad de reservas (vertical slice)
+      domain/              #   entidades y reglas de negocio, sin framework
+      application/         #   casos de uso
+      infrastructure/      #   persistencia y servicios externos
+      ui/                  #   componentes de React
+    schedule/              # horario de atención y disponibilidad (mismas capas)
+  theme/                   # contrato y cargador de temas
+  lib/                     # utilidades compartidas
+db/migrations/             # migraciones de la base de datos
+tests/e2e/                 # pruebas end-to-end
+public/themes/default/     # tema por defecto: manifiesto, logo, sprite, sonidos
 ```
 
-Each feature follows a layered layout so business rules (for example "two
-appointments cannot overlap") live in `domain/` and can be unit-tested without
-Next.js or a database.
+Cada funcionalidad sigue una organización por capas, de modo que las reglas de
+negocio (por ejemplo, "dos citas no se pueden traslapar") viven en `domain/` y
+se pueden probar con pruebas unitarias sin Next.js ni base de datos.
 
-### Themes
+### Temas
 
-The UI reads its branding from `public/themes/<name>/manifest.json`, selected
-with the `NEXT_PUBLIC_THEME` environment variable. A theme only declares what
-it changes; everything else falls back to the `default` theme. The `local`
-theme folder is git-ignored so private assets can be used locally without
-being published.
+La interfaz lee su identidad visual desde
+`public/themes/<name>/manifest.json`, que se elige con la variable de entorno
+`NEXT_PUBLIC_THEME`. Un tema solo declara lo que cambia; todo lo demás se toma
+del tema `default`. La carpeta del tema `local` está en el `.gitignore`, así
+que se pueden usar recursos privados en local sin publicarlos.
 
-## Getting started
+## Cómo correrlo
 
-Requirements: Node.js 20.19 or newer and npm.
+Requisitos: Node.js 20.19 o superior y npm.
 
 ```bash
 npm install
@@ -71,27 +84,32 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000.
+Abre http://localhost:3000.
+
+> La carpeta `node_modules/` no se versiona: `npm install` la genera a partir
+> de `package.json` y `package-lock.json`.
 
 ### Scripts
 
-| Command             | Description                       |
-| ------------------- | --------------------------------- |
-| `npm run dev`       | Start the development server      |
-| `npm run build`     | Production build                  |
-| `npm start`         | Serve the production build        |
-| `npm run lint`      | Lint with ESLint                  |
-| `npm run typecheck` | Type-check with `tsc --noEmit`    |
-| `npm test`          | Run unit tests with Vitest        |
-| `npm run format`    | Format the codebase with Prettier |
+| Comando             | Descripción                            |
+| ------------------- | -------------------------------------- |
+| `npm run dev`       | Inicia el servidor de desarrollo       |
+| `npm run build`     | Compila para producción                |
+| `npm start`         | Sirve la compilación de producción     |
+| `npm run lint`      | Revisa el código con ESLint            |
+| `npm run typecheck` | Verifica los tipos con `tsc --noEmit`  |
+| `npm test`          | Corre las pruebas unitarias con Vitest |
+| `npm run format`    | Formatea el código con Prettier        |
 
-## Roadmap
+## Hoja de ruta
 
-1. **Foundations** — project setup, tooling, CI, folder architecture and the
-   theme system.
-2. **Scheduling core** — services, working hours, availability calculation and
-   overlap prevention, backed by a database.
-3. **Barber dashboard** — daily agenda to view, confirm, reschedule and cancel
-   appointments from a phone.
-4. **Online booking & launch** — public booking flow for clients, notifications
-   and production deployment.
+1. **Fundamentos** — configuración del proyecto, herramientas, CI, arquitectura
+   de carpetas y sistema de temas.
+2. **Núcleo de agenda** — servicios, horario de atención, cálculo de
+   disponibilidad y prevención de choques de horario, respaldado por una base
+   de datos.
+3. **Panel de Mario** — crear citas para sus clientes, agenda del día, horario
+   de atención, bloqueos de tiempo, y servicios y precios, todo desde el
+   celular.
+4. **Reserva en línea y lanzamiento** — flujo público de reservas para los
+   clientes, notificaciones y despliegue a producción.
