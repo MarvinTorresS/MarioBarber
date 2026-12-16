@@ -47,7 +47,14 @@ create table services (
   -- Desactivar en lugar de borrar: las citas viejas siguen apuntando al servicio.
   is_active        boolean not null default true,
   created_at       timestamptz not null default now(),
-  updated_at       timestamptz not null default now()
+  updated_at       timestamptz not null default now(),
+  -- (id, barber_id) ya es único porque id lo es, pero declararlo permite que
+  -- appointments apunte a ESTE par con una llave foránea compuesta y así la
+  -- base garantiza que el barbero de la cita sea el mismo del servicio.
+  constraint services_id_barber_unique unique (id, barber_id),
+  -- Un mismo barbero no puede tener dos servicios con el mismo nombre
+  -- (evita dos "Corte" con precios distintos y confusión al reservar).
+  constraint services_unique_name_per_barber unique (barber_id, name)
 );
 
 
@@ -85,22 +92,51 @@ create table time_blocks (
 
 
 -- -----------------------------------------------------------------------------
+-- customers: los clientes de cada barbero.
+-- Antes el nombre y el teléfono se copiaban en cada cita; tenerlos en su propia
+-- tabla evita repetirlos, permite corregirlos en un solo lugar y le da a Mario
+-- el historial de cada cliente.
+--  * phone es opcional: Mario puede anotar a alguien que llegó sin pedirle el
+--    número; la aplicación lo exige cuando la reserva es 'online'.
+--  * phone NO es único a propósito: una familia puede compartir el mismo
+--    número (la mamá reserva para ella y para sus hijos), y cada uno es un
+--    cliente distinto con su propio nombre.
+--  * customers_id_barber_unique existe para la llave foránea compuesta de
+--    appointments (igual que en services).
+-- -----------------------------------------------------------------------------
+create table customers (
+  id         uuid primary key default gen_random_uuid(),
+  barber_id  uuid not null references barbers (id) on delete cascade,
+  name       text not null check (char_length(trim(name)) between 2 and 60),
+  phone      text check (phone is null or phone ~ '^[0-9]{8}$'),
+  notes      text check (notes is null or char_length(notes) <= 500),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint customers_id_barber_unique unique (id, barber_id)
+);
+
+
+-- -----------------------------------------------------------------------------
 -- appointments: las citas.
+--  * customer_id: el cliente de la cita (sus datos viven en customers).
 --  * price_crc: COPIA del precio del servicio al momento de reservar. Si Mario
 --    sube el precio mañana, las citas ya hechas conservan el precio acordado
 --    y los reportes de lo cobrado no cambian hacia atrás.
---  * customer_phone es opcional porque Mario puede anotar a alguien que llegó
---    o llamó; la aplicación lo exige cuando la reserva es 'online'.
 --  * source: 'admin' (la anotó Mario) u 'online' (la hizo el cliente).
---  * on delete restrict en service_id: no se puede borrar un servicio con
---    citas; se desactiva (services.is_active = false).
+--  * on delete restrict en servicio y cliente: no se puede borrar un servicio
+--    o un cliente con citas; el servicio se desactiva (is_active = false).
+--  * barber_id parece repetido, porque ya se sabe por el servicio y por el
+--    cliente. Se queda porque la restricción anti-choques (EXCLUDE) necesita
+--    el barbero en la MISMA fila. Para que no pueda contradecirse, las llaves
+--    foráneas son compuestas: (service_id, barber_id) y (customer_id,
+--    barber_id) deben existir tal cual en services y customers. Así la base
+--    garantiza que coincidan (3FN) sin perder la regla anti-choques.
 -- -----------------------------------------------------------------------------
 create table appointments (
   id             uuid primary key default gen_random_uuid(),
   barber_id      uuid not null references barbers (id) on delete cascade,
-  service_id     uuid not null references services (id) on delete restrict,
-  customer_name  text not null check (char_length(trim(customer_name)) between 2 and 60),
-  customer_phone text check (customer_phone is null or customer_phone ~ '^[0-9]{8}$'),
+  service_id     uuid not null,
+  customer_id    uuid not null,
   starts_at      timestamptz not null,
   ends_at        timestamptz not null,
   price_crc      integer not null check (price_crc >= 0),
@@ -110,6 +146,12 @@ create table appointments (
   created_at     timestamptz not null default now(),
   updated_at     timestamptz not null default now(),
   constraint appointments_valid_range check (ends_at > starts_at),
+  constraint appointments_service_same_barber
+    foreign key (service_id, barber_id) references services (id, barber_id)
+    on delete restrict,
+  constraint appointments_customer_same_barber
+    foreign key (customer_id, barber_id) references customers (id, barber_id)
+    on delete restrict,
   -- La regla de oro: para un mismo barbero, dos citas ACTIVAS no pueden
   -- solaparse. tstzrange(a, b) es por defecto semiabierto [a, b), igual que en
   -- el código, así que 10:00-10:30 y 10:30-11:00 sí se permiten.
@@ -131,13 +173,19 @@ create table appointments (
 -- -----------------------------------------------------------------------------
 create index appointments_barber_starts_at_idx on appointments (barber_id, starts_at);
 create index appointments_service_id_idx on appointments (service_id);
+create index appointments_customer_id_idx on appointments (customer_id);
 create index services_barber_id_idx on services (barber_id);
+-- Autocompletado de Mario al anotar una cita: buscar por teléfono o por nombre
+-- sin importar mayúsculas (lower(name)).
+create index customers_barber_phone_idx on customers (barber_id, phone);
+create index customers_barber_lower_name_idx on customers (barber_id, lower(name));
 create index time_blocks_barber_starts_at_idx on time_blocks (barber_id, starts_at);
 
 
 -- -----------------------------------------------------------------------------
--- updated_at automático: cada vez que se modifica una fila de services o
--- appointments, el trigger pone la hora actual, sin depender del código.
+-- updated_at automático: cada vez que se modifica una fila de services,
+-- customers o appointments, el trigger pone la hora actual, sin depender del
+-- código.
 -- -----------------------------------------------------------------------------
 create or replace function set_updated_at()
 returns trigger
@@ -152,6 +200,10 @@ $$;
 
 create trigger services_set_updated_at
   before update on services
+  for each row execute function set_updated_at();
+
+create trigger customers_set_updated_at
+  before update on customers
   for each row execute function set_updated_at();
 
 create trigger appointments_set_updated_at
@@ -171,6 +223,7 @@ alter table barbers       enable row level security;
 alter table services      enable row level security;
 alter table working_hours enable row level security;
 alter table time_blocks   enable row level security;
+alter table customers     enable row level security;
 alter table appointments  enable row level security;
 
 -- Función auxiliar: ¿el usuario con sesión es el dueño de este barber_id?
@@ -215,7 +268,7 @@ create policy "services: owner full access"
   using (is_barber_owner(barber_id))
   with check (is_barber_owner(barber_id));
 
--- working_hours, time_blocks y appointments: solo el barbero dueño.
+-- working_hours, time_blocks, customers y appointments: solo el barbero dueño.
 -- El público NO lee estas tablas directamente: los turnos libres se calcularán
 -- en el servidor y se devolverán solo las horas disponibles, sin exponer
 -- nombres ni teléfonos de otros clientes.
@@ -227,6 +280,15 @@ create policy "working_hours: owner full access"
 
 create policy "time_blocks: owner full access"
   on time_blocks for all
+  to authenticated
+  using (is_barber_owner(barber_id))
+  with check (is_barber_owner(barber_id));
+
+-- customers: datos personales (nombre, teléfono, notas). El público (anon) no
+-- tiene política, así que no puede leer ni escribir esta tabla; las reservas
+-- online crean o buscan al cliente desde el servidor.
+create policy "customers: owner full access"
+  on customers for all
   to authenticated
   using (is_barber_owner(barber_id))
   with check (is_barber_owner(barber_id));
