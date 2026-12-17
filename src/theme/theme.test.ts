@@ -20,18 +20,25 @@ const base: ThemeManifest = {
     fps: 8,
   },
   sounds: { coin: "/themes/default/coin.wav" },
-  colors: { primary: "#111111", accent: "#222222", background: "#333333" },
+  colors: {
+    primary: "#111111",
+    accent: "#222222",
+    accentDark: "#2a2a2a",
+    success: "#0a0a0a",
+    coin: "#ffff00",
+    coinDark: "#cccc00",
+    ink: "#000000",
+    muted: "#555555",
+    background: "#333333",
+    surface: "#ffffff",
+  },
 };
 
 describe("mergeThemeManifest", () => {
   it("keeps default values for fields the override does not define", () => {
     const merged = mergeThemeManifest(base, { colors: { primary: "#ff0000" } });
 
-    expect(merged.colors).toEqual({
-      primary: "#ff0000",
-      accent: "#222222",
-      background: "#333333",
-    });
+    expect(merged.colors).toEqual({ ...base.colors, primary: "#ff0000" });
     expect(merged.logo).toBe(base.logo);
     expect(merged.sounds.coin).toBe(base.sounds.coin);
   });

@@ -9,8 +9,15 @@
   },
   "sounds": {},
   "colors": {
-    "primary": "#C8102E",
-    "accent": "#1F4E9C",
-    "background": "#FFF8E7"
+    "primary": "#D92233",
+    "accent": "#1E6FD9",
+    "accentDark": "#1557B0",
+    "success": "#117A3D",
+    "coin": "#FFD43B",
+    "coinDark": "#FFC21A",
+    "ink": "#17233D",
+    "muted": "#56627A",
+    "background": "#EAF5FF",
+    "surface": "#FFFFFF"
   }
 }

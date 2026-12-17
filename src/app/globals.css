@@ -1,26 +1,138 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/*
+ * Tokens del tema.
+ *
+ * Los colores NO se escriben aquí: vienen de `public/themes/<tema>/manifest.json`
+ * y el layout raíz los pone como variables `--theme-*` en <html>. Esta sección
+ * solo les da nombre a las clases de Tailwind (`bg-primary`, `text-ink`...).
+ * `inline` hace que Tailwind lea la variable en el momento de usarla, así que
+ * el tema se puede cambiar sin recompilar el CSS.
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--theme-primary);
+  --color-accent: var(--theme-accent);
+  --color-accent-dark: var(--theme-accent-dark);
+  --color-success: var(--theme-success);
+  --color-coin: var(--theme-coin);
+  --color-coin-dark: var(--theme-coin-dark);
+  --color-ink: var(--theme-ink);
+  --color-muted: var(--theme-muted);
+  --color-background: var(--theme-background);
+  --color-surface: var(--theme-surface);
+
+  --font-display: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
+  --font-body: var(--font-nunito), system-ui, sans-serif;
+  --font-pixel: var(--font-pixelify), ui-monospace, monospace;
+
+  /* Sombra dura en diagonal: el detalle retro de tarjetas y botones. */
+  --shadow-pixel: 4px 4px 0 var(--theme-ink);
+  --shadow-pixel-lg: 6px 6px 0 var(--theme-ink);
+  --shadow-pixel-pressed: 1px 1px 0 var(--theme-ink);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/*
+ * Base pensada para el teléfono (ver skill mobile-native).
+ */
+html {
+  /* Sin el destello gris al tocar: cada control tiene su propio :active. */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  /* Sin "tirar para refrescar" que le robe el scroll a Mario. */
+  overscroll-behavior: none;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--theme-background);
+  color: var(--theme-ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 600;
+  /* 18 px: el mínimo de texto en toda la app. */
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+/* Inputs a 16 px o más: si no, iOS hace zoom al enfocar. Usamos 18 px. */
+input,
+textarea,
+select {
+  font-size: 1.125rem;
+}
+
+/* Sin la espera de doble toque, y el texto de los botones no se selecciona. */
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+button,
+[role="button"] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--theme-ink);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--theme-coin);
+  color: var(--theme-ink);
+}
+
+/*
+ * Mascota: hoja de cuadros en una fila. `steps()` salta de un cuadro al
+ * siguiente sin mezclarlos (como un sprite de verdad). Las variables las pone
+ * el componente <Mascot> a partir del manifiesto del tema.
+ */
+@keyframes mascot-run {
+  to {
+    background-position-x: var(--mascot-shift);
+  }
+}
+/* Flotar: sube y baja 6 px con una leve inclinación, en bucle. */
+@keyframes mascot-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-2deg);
+  }
+}
+.mascot {
+  background-repeat: no-repeat;
+}
+/* Hoja de cuadros (pixel art): recorre los cuadros a saltos. */
+.mascot--sprite {
+  animation: mascot-run var(--mascot-duration) steps(var(--mascot-frames))
+    infinite;
+}
+/* Imagen única: flota con aceleración suave (ease-in-out). */
+.mascot--float {
+  animation: mascot-float 3s ease-in-out infinite;
+}
+.mascot--pixelated {
+  image-rendering: pixelated;
+}
+.mascot--smooth {
+  image-rendering: auto;
+}
+
+/* Movimiento reducido: la mascota se queda en su primer cuadro y los botones
+   cambian de estado al instante. */
+@media (prefers-reduced-motion: reduce) {
+  .mascot--sprite,
+  .mascot--float {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

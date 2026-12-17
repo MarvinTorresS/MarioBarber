@@ -18,12 +18,40 @@ export interface ThemeMascot {
   frameCount: number;
   /** Cuadros por segundo. */
   fps: number;
+  /**
+   * Cómo se escala la imagen. "pixelated" (por defecto) mantiene los bordes
+   * duros del pixel art; "smooth" suaviza, para ilustraciones como un logo.
+   */
+  rendering?: "pixelated" | "smooth";
 }
 
+/**
+ * Paleta del tema. Cada color se convierte en una variable CSS
+ * (`primary` -> `--theme-primary`) que Tailwind expone como clase
+ * (`bg-primary`, `text-ink`...). Los componentes usan SOLO esas clases,
+ * nunca un color escrito a mano; por eso cambiar de tema cambia todo.
+ */
 export interface ThemeColors {
+  /** Acción principal (botón ENTRAR, GUARDAR). */
   primary: string;
+  /** Color de marca: header y detalles. */
   accent: string;
+  /** Azul más oscuro: foco, bordes de énfasis. */
+  accentDark: string;
+  /** Confirmar o "¡Llegó!". */
+  success: string;
+  /** Monedas y destacados. */
+  coin: string;
+  /** Sombra o detalle de la moneda. */
+  coinDark: string;
+  /** Texto y bordes. */
+  ink: string;
+  /** Texto secundario. */
+  muted: string;
+  /** Fondo de pantalla. */
   background: string;
+  /** Fondo de tarjetas. */
+  surface: string;
 }
 
 export interface ThemeManifest {
