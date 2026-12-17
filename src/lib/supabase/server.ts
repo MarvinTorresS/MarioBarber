@@ -12,6 +12,7 @@
  * mezclar sesiones entre usuarios.
  */
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 
 import { publicEnv } from "@/lib/env";
@@ -19,6 +20,15 @@ import { publicEnv } from "@/lib/env";
 export async function createSupabaseServerClient() {
   // En Next.js 16 `cookies()` es asíncrona: hay que esperarla con `await`.
   const cookieStore = await cookies();
+
+  // Marca TODO lo que viene después como "dinámico" (se ejecuta en cada
+  // petición, nunca durante el prerender). Es necesario porque Supabase lee la
+  // hora (`Date.now()`) para saber si el token de sesión ya venció, y con
+  // `partialPrefetching` Next.js SÍ puede resolver `cookies()` mientras
+  // prerenderiza: sin esta línea, esa lectura de la hora rompe el prerender
+  // ("Blocking Route"). Está aquí, en un solo lugar, para que cualquier página
+  // o acción que cree el cliente quede protegida sin repetir el arreglo.
+  await io();
 
   return createServerClient(
     publicEnv.NEXT_PUBLIC_SUPABASE_URL,
