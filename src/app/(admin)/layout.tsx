@@ -1,0 +1,34 @@
+import type { ReactNode } from "react";
+import { Suspense } from "react";
+
+import { requireBarber } from "@/features/auth/infrastructure/current-barber";
+
+/**
+ * Todo lo que está dentro de `(admin)` exige sesión de Mario.
+ *
+ * Leer la sesión usa cookies (dato de la petición), así que va dentro de
+ * <Suspense>: el navegador ve de inmediato el "Cargando…" y el contenido
+ * llega en cuanto Supabase contesta.
+ *
+ * Ojo: un layout NO basta como seguridad (Next puede renderizar páginas sin
+ * pasar por él). Por eso cada página y cada acción vuelve a llamar a
+ * `requireBarber()` antes de leer datos.
+ */
+export default function AdminLayout({ children }: { children: ReactNode }) {
+  return (
+    <Suspense
+      fallback={
+        <p className="p-6 text-center font-display text-xl font-semibold">
+          Cargando…
+        </p>
+      }
+    >
+      <Gate>{children}</Gate>
+    </Suspense>
+  );
+}
+
+async function Gate({ children }: { children: ReactNode }) {
+  await requireBarber();
+  return children;
+}
