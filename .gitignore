@@ -46,3 +46,10 @@ next-env.d.ts
 
 # private theme assets (logo, sounds, sprites) that must not be published
 public/themes/local/
+
+# claude code: ajustes personales y skills pesadas que no se versionan
+.claude/settings.local.json
+.claude/skills/
+.taste-skill/
+.claude-install-tmp/
+.playwright-mcp/

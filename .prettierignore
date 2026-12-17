@@ -6,3 +6,5 @@ coverage
 package-lock.json
 next-env.d.ts
 public/themes/local
+# skills locales de Claude Code, no son código de la app
+.claude/
