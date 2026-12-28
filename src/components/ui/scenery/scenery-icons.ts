@@ -1,0 +1,226 @@
+/**
+ * Dibujos ORIGINALES de los niveles 2 y 3 (y la fachada del nivel 1).
+ *
+ * Están aparte de `pixel-icon.tsx` para que ese archivo no crezca con cada
+ * nivel nuevo: aquí solo hay DATOS (dibujos), allá está el componente que
+ * sabe pintarlos.
+ *
+ * Los tres edificios "de meta" (`shop`, `exit-door` y `castle`) miden 23
+ * pixeles de ancho y tienen la puerta en el centro. Así la brochita siempre
+ * camina hasta el mismo punto (ver `.level-walker` en `globals.css`).
+ */
+const PALETTE = {
+  "#": "var(--theme-ink)",
+  w: "var(--theme-surface)",
+  g: "var(--theme-background)",
+  r: "var(--theme-primary)",
+  a: "var(--theme-accent)",
+  y: "var(--theme-coin)",
+  m: "var(--scene-glass)",
+  b: "var(--scene-wood)",
+  n: "var(--scene-night)",
+  N: "var(--scene-night-far)",
+} as const;
+
+export const SCENERY_ICONS = {
+  /** Fachada de la barbería: letrero con bigote y toldo a rayas. */
+  shop: {
+    rows: [
+      "...#################...",
+      "...#wwwwwwwwwwwwwww#...",
+      "...#wwww###w###wwww#...",
+      "...#ww###########ww#...",
+      "...#w##w###w###w##w#...",
+      "...#wwwwwwwwwwwwwww#...",
+      "#######################",
+      "#rrrwwwrrrwwwrrrwwwrrr#",
+      "#rrrwwwrrrwwwrrrwwwrrr#",
+      "#rrrwwwrrrwwwrrrwwwrrr#",
+      "##r##w##r##w##r##w##r##",
+      "#ggggggggggggggggggggg#",
+      "#g#####gg#####gg#####g#",
+      "#g#mmw#gg#####gg#mmw#g#",
+      "#g#mwm#gg#####gg#mwm#g#",
+      "#g#wmm#gg#####gg#wmm#g#",
+      "#g#####gg#####gg#####g#",
+      "#gggggggg#####gggggggg#",
+      "#gggggggg#####gggggggg#",
+      "#######################",
+    ],
+    legend: PALETTE,
+  },
+  /** Puerta de salida: por ella ya se ve la noche del nivel 3. */
+  "exit-door": {
+    rows: [
+      ".....#############.....",
+      ".....#bbbbbbbbbbb#.....",
+      ".....#b#########b#.....",
+      ".....#b#nnnnnnn#b#.....",
+      ".....#b#nnnnynn#b#.....",
+      ".....#b#nynnnnn#b#.....",
+      ".....#b#nnnnnnn#b#.....",
+      ".....#b#nnnnnyn#b#.....",
+      ".....#b#nnynnnn#b#.....",
+      ".....#b#nnnnnnn#b#.....",
+      ".....#b#NNnnnNN#b#.....",
+      ".....#b#NyNnNNN#b#.....",
+      ".....#b#NNNNNyN#b#.....",
+      ".....#b#NNNyNNN#b#.....",
+      ".....#b#NyNNNNN#b#.....",
+      ".....#b#NNNNNNN#b#.....",
+      ".....#b#NNNNNNN#b#.....",
+      ".....#############.....",
+    ],
+    legend: PALETTE,
+  },
+  /** Sillón de barbero, con apoyabrazos y descansapiés. */
+  "barber-chair": {
+    rows: [
+      ".........####.",
+      ".........#rr#.",
+      ".........####.",
+      "..........##..",
+      ".........####.",
+      "........#rrrr#",
+      "........#rrrr#",
+      "..#######rrrr#",
+      ".#wwwwww#rrrr#",
+      "..#######rrrr#",
+      "..#rrrrrrrrrr#",
+      ".#############",
+      ".#...#gg#.....",
+      "#....#gg#.....",
+      "###..#gg#.....",
+      "...########...",
+    ],
+    legend: PALETTE,
+  },
+  /** Espejo de camerino con bombillos en el marco. */
+  mirror: {
+    rows: [
+      "###############",
+      "#bybybybybybyb#",
+      "#b###########b#",
+      "#y#mmmmmmwwm#y#",
+      "#b#mmmmmwwmm#b#",
+      "#y#mmmmwwmmm#y#",
+      "#b#mmmwwmmmm#b#",
+      "#y#mmwwmmmwm#y#",
+      "#b#mwwmmmwmm#b#",
+      "#y#mmmmmmmmm#y#",
+      "#b###########b#",
+      "#bybybybybybyb#",
+      "###############",
+    ],
+    legend: PALETTE,
+  },
+  /** Repisa con frascos de loción, talco y espuma. */
+  shelf: {
+    rows: [
+      "..##....##....###...",
+      "..##...#yy#...#w#...",
+      ".#aa#..#yy#..#www#..",
+      ".#aa#..####..#www#..",
+      "#aaaa##rrrr#.#rrr#..",
+      "#awwa##rwwr#.#www#..",
+      "#aaaa##rrrr#.#www#..",
+      "####################",
+      "#bbbbbbbbbbbbbbbbbb#",
+      "####################",
+      "..##............##..",
+    ],
+    legend: PALETTE,
+  },
+  /** Edificio lejano: una silueta sin borde, con ventanas encendidas. */
+  building: {
+    rows: [
+      "......NN........",
+      "......NN........",
+      "..NNNNNNNNNN....",
+      "..NNNNNNNNNN....",
+      "..NyyNNyyNNN....",
+      "..NyyNNyyNNN....",
+      "..NNNNNNNNNN....",
+      "..NNNNNyyNNNNNNN",
+      "..NNNNNyyNNNNNNN",
+      "..NNNNNNNNNNyyNN",
+      "..NyyNNNNNNNyyNN",
+      "..NyyNNNNNNNNNNN",
+      "NNNNNNNNNNNNNNNN",
+      "NNNNNNNyyNNNNNNN",
+      "NyyNNNNyyNNNyyNN",
+      "NyyNNNNNNNNNyyNN",
+      "NNNNNNNNNNNNNNNN",
+      "NNNNNNNNNNNNNNNN",
+    ],
+    legend: PALETTE,
+  },
+  moon: {
+    rows: [
+      "...####....",
+      ".##yyy#....",
+      ".#yyy#.....",
+      "#yyy#......",
+      "#yyy#......",
+      "#yyy#......",
+      "#yyyy#...#.",
+      ".#yyyy###y#",
+      ".#yyyyyyy#.",
+      "..##yyy##..",
+      "....###....",
+    ],
+    legend: PALETTE,
+  },
+  /** Farol de la calle. */
+  "street-lamp": {
+    rows: [
+      "...#...",
+      "..###..",
+      ".#####.",
+      ".#yyy#.",
+      ".#ywy#.",
+      ".#yyy#.",
+      ".#####.",
+      "..###..",
+      "...#...",
+      "...#...",
+      "...#...",
+      "...#...",
+      "...#...",
+      "...#...",
+      "...#...",
+      "...#...",
+      "...#...",
+      "..###..",
+      ".#####.",
+    ],
+    legend: PALETTE,
+  },
+  /** Peine volador: dos cuadros (alas arriba / alas abajo). */
+  "comb-up": {
+    rows: [
+      "...##....##...",
+      "..#ww#..#ww#..",
+      "...#ww##ww#...",
+      "##############",
+      "#yyyyyyyyyyyy#",
+      "#y#y#y#y#y#y##",
+      "#.#.#.#.#.#.#.",
+      "..............",
+    ],
+    legend: PALETTE,
+  },
+  "comb-down": {
+    rows: [
+      "..............",
+      "..............",
+      "..............",
+      "##############",
+      "#yyyyyyyyyyyy#",
+      "#y####y####y##",
+      "#.#ww#.#ww#.#.",
+      "..###...###...",
+    ],
+    legend: PALETTE,
+  },
+} as const;

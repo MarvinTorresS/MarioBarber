@@ -1,6 +1,7 @@
 import { TZDate } from "@date-fns/tz";
 import { addDays, addMinutes } from "date-fns";
 
+import { businessTimeOnDay, parseBusinessDate } from "./business-time";
 import {
   ACTIVE_STATUSES,
   BOOKING_WINDOW_DAYS,
@@ -86,8 +87,8 @@ export function isSlotAvailable({
   const localStart = new TZDate(slot.start.getTime(), BUSINESS_TIME_ZONE);
   const hours = workingHours.find((wh) => wh.weekday === localStart.getDay());
   if (!hours) return false;
-  const opening = localTimeOnDay(localStart, hours.startTime);
-  const closing = localTimeOnDay(localStart, hours.endTime);
+  const opening = businessTimeOnDay(localStart, hours.startTime);
+  const closing = businessTimeOnDay(localStart, hours.endTime);
   if (
     slot.start.getTime() < opening.getTime() ||
     slot.end.getTime() > closing.getTime()
@@ -135,14 +136,14 @@ export function generateAvailableSlots({
   appointments,
   now,
 }: GenerateSlotsInput): Date[] {
-  const day = parseLocalDate(date);
+  const day = parseBusinessDate(date);
   if (!day || serviceDurationMinutes <= 0) return [];
 
   const hours = workingHours.find((wh) => wh.weekday === day.getDay());
   if (!hours) return [];
 
-  const opening = localTimeOnDay(day, hours.startTime);
-  const closing = localTimeOnDay(day, hours.endTime);
+  const opening = businessTimeOnDay(day, hours.startTime);
+  const closing = businessTimeOnDay(day, hours.endTime);
 
   const slots: Date[] = [];
   // Recorremos el día cada SLOT_STEP_MINUTES minutos. La condición del ciclo ya evita
@@ -159,37 +160,4 @@ export function generateAvailableSlots({
     }
   }
   return slots;
-}
-
-/**
- * Convierte "YYYY-MM-DD" en la medianoche de ese día en Costa Rica.
- * Devuelve `null` si el texto no es una fecha real (por ejemplo "2026-02-30").
- */
-function parseLocalDate(date: string): TZDate | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
-  if (!match) return null;
-  const [year, month, dayOfMonth] = match.slice(1).map(Number);
-  // En JavaScript los meses van de 0 a 11, por eso `month - 1`.
-  const result = new TZDate(year, month - 1, dayOfMonth, BUSINESS_TIME_ZONE);
-  // Si la fecha no existe, JavaScript la "desborda" al mes siguiente; lo detectamos así.
-  if (result.getMonth() !== month - 1 || result.getDate() !== dayOfMonth)
-    return null;
-  return result;
-}
-
-/**
- * Construye el instante de una hora local ("09:00") en el mismo día de
- * Costa Rica que `day`. Acepta también "HH:mm:ss", que es como PostgreSQL
- * devuelve las columnas de tipo `time`.
- */
-function localTimeOnDay(day: TZDate, time: string): TZDate {
-  const [hours, minutes] = time.split(":").map(Number);
-  return new TZDate(
-    day.getFullYear(),
-    day.getMonth(),
-    day.getDate(),
-    hours,
-    minutes,
-    BUSINESS_TIME_ZONE,
-  );
 }
