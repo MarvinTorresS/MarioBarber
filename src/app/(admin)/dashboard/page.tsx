@@ -1,29 +1,88 @@
 import { Suspense } from "react";
 
-import { PixelButton } from "@/components/ui/pixel-button";
-import { logout } from "@/features/auth/actions";
 import { requireBarber } from "@/features/auth/infrastructure/current-barber";
+import {
+  isValidBusinessDate,
+  toBusinessDate,
+} from "@/features/booking/domain/business-time";
+import { getDayAgenda } from "@/features/schedule/application/get-day-agenda";
+import { SupabaseAgendaRepository } from "@/features/schedule/infrastructure/supabase-agenda-repository";
+import { AgendaView } from "@/features/schedule/ui/agenda-view";
+import { getRequestTime } from "@/lib/request-time";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getThemeManifest } from "@/theme";
 
-// PROVISIONAL: la agenda real llega en la Parte 2. Por ahora confirma que el
-// login funciona y permite salir.
-export default function DashboardPage() {
+/**
+ * Agenda del día (pantalla principal del panel de Mario).
+ *
+ * Esta página es la "raíz de composición": el único lugar donde se juntan
+ * las piezas concretas (Supabase, la sesión, la hora, el tema) y se las pasa
+ * al caso de uso y a la vista. Ni el caso de uso ni la vista saben de dónde
+ * vienen los datos; por eso se pueden probar y cambiar por separado.
+ */
+export default function DashboardPage({
+  searchParams,
+}: PageProps<"/dashboard">) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-5">
-      <Suspense>
-        <Greeting />
-      </Suspense>
-      <form action={logout}>
-        <PixelButton type="submit" variant="secondary" size="lg">
-          Salir
-        </PixelButton>
-      </form>
-    </main>
+    <Suspense fallback={<AgendaSkeleton />}>
+      <AgendaLoader searchParams={searchParams} />
+    </Suspense>
   );
 }
 
-async function Greeting() {
+async function AgendaLoader({
+  searchParams,
+}: Pick<PageProps<"/dashboard">, "searchParams">) {
+  // Siempre primero la sesión: sin barbero no se lee nada (ver current-barber.ts).
   const barber = await requireBarber();
+  const now = await getRequestTime();
+
+  // `?date=2026-12-18` muestra otro día; si falta o es inválido, hoy.
+  const { date: requested } = await searchParams;
+  const date =
+    typeof requested === "string" && isValidBusinessDate(requested)
+      ? requested
+      : toBusinessDate(now);
+
+  const repo = new SupabaseAgendaRepository(
+    await createSupabaseServerClient(),
+    barber.id,
+  );
+  const agenda = await getDayAgenda(repo, { date, now });
+  // `date` ya se validó, así que esto no debería pasar; si pasa, se dice claro.
+  if (!agenda) throw new Error(`Fecha de agenda inválida: ${date}`);
+
   return (
-    <h1 className="font-display text-3xl font-bold">¡Hola, {barber.name}!</h1>
+    <AgendaView
+      agenda={agenda}
+      barberName={barber.name}
+      mascot={getThemeManifest().mascot}
+      now={now}
+    />
+  );
+}
+
+/**
+ * Lo que se ve mientras llegan los datos: la "forma" de la pantalla con
+ * bloques grises. Ocupa lo mismo que la agenda real, así nada salta cuando
+ * aparece (skill fix-layout-shift).
+ */
+function AgendaSkeleton() {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Cargando agenda"
+      className="flex flex-col"
+    >
+      <div className="h-[116px] bg-accent" />
+      <div className="mx-auto flex w-full max-w-md flex-col gap-3 px-5 pt-4">
+        {Array.from({ length: 6 }, (_, i) => (
+          <div
+            key={i}
+            className="h-16 animate-pulse rounded-2xl border-[3px] border-dashed border-muted/40"
+          />
+        ))}
+      </div>
+    </div>
   );
 }
