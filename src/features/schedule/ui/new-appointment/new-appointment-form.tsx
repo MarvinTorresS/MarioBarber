@@ -22,6 +22,7 @@ import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { cn } from "@/lib/cn";
+import { playSound, unlockSound } from "@/lib/sound";
 
 import { createAppointment, type NewAppointmentState } from "../../actions";
 import { formatDayLabel, formatHudDay } from "../format";
@@ -65,6 +66,7 @@ function AppointmentForm({
 }: NewAppointmentFormProps) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
+  const announcedState = useRef(initialState);
   const [state, formAction, isSaving] = useActionState(
     createAppointment,
     initialState,
@@ -92,6 +94,15 @@ function AppointmentForm({
       ?.focus();
   }, [state]);
 
+  // El servidor solo responde aquí cuando algo falló (si todo sale bien,
+  // redirige). La `ref` evita repetir el sonido del mismo error: Next conserva
+  // esta página al salir y vuelve a correr los efectos al regresar.
+  useEffect(() => {
+    if (announcedState.current === state) return;
+    announcedState.current = state;
+    playSound("error");
+  }, [state]);
+
   function changeDay(nextDate: string) {
     setPickedStart(null);
     setIsPickingTime(true);
@@ -111,6 +122,8 @@ function AppointmentForm({
    */
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    // Dentro del toque, para que el resultado pueda sonar cuando llegue.
+    unlockSound();
     const formData = new FormData(event.currentTarget);
     startTransition(() => formAction(formData));
   }

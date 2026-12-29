@@ -47,12 +47,12 @@ describe("mergeThemeManifest", () => {
 describe("resolveAssetUrls", () => {
   it("prefixes relative paths with the theme folder", () => {
     const resolved = resolveAssetUrls(
-      { logo: "logo.png", sounds: { click: "click.mp3" } },
+      { logo: "logo.png", sounds: { jump: "jump.mp3" } },
       "local",
     );
 
     expect(resolved.logo).toBe("/themes/local/logo.png");
-    expect(resolved.sounds?.click).toBe("/themes/local/click.mp3");
+    expect(resolved.sounds?.jump).toBe("/themes/local/jump.mp3");
   });
 });
 

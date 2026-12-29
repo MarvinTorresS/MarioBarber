@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Card } from "@/components/ui/card";
 import { GameHeader } from "@/components/ui/game-header";
 import { PixelIcon } from "@/components/ui/pixel-icon";
+import { SoundToggle } from "@/components/ui/sound-toggle";
 import { requireBarber } from "@/features/auth/infrastructure/current-barber";
 import { getDayAvailability } from "@/features/booking/application/get-day-availability";
 import { ADMIN_BOOKING_POLICY } from "@/features/booking/domain/booking-rules";
@@ -38,6 +39,7 @@ export default function NewAppointmentPage({ searchParams }: Props) {
             <BackToDay searchParams={searchParams} />
           </Suspense>
           <h1 className="font-display text-2xl font-bold">Agendar cita</h1>
+          <SoundToggle className="ml-auto" />
         </div>
       </GameHeader>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-5 pt-5">

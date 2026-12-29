@@ -14,6 +14,8 @@
  */
 import { useAnimate, useReducedMotion } from "motion/react";
 
+import { playSound, unlockSound } from "@/lib/sound";
+
 import { PixelIcon } from "./pixel-icon";
 
 // Curvas de la skill `animate`: ease-out fuerte para subir...
@@ -27,6 +29,8 @@ export function TappableWalker() {
   const reduceMotion = useReducedMotion();
 
   async function jump() {
+    unlockSound();
+    playSound("jump");
     // Estrella: aparece y sube. Con "reducir movimiento" solo aparece/desaparece.
     animate(
       ".walker-star",

@@ -6,8 +6,13 @@
  * la carpeta del tema; `getThemeManifest()` las convierte en URLs públicas.
  */
 
-/** Sonidos que la interfaz sabe reproducir. Un tema puede definir solo algunos. */
-export type ThemeSoundName = "coin" | "confirm" | "click";
+import type { SoundName } from "@/lib/sound/sound-effects";
+
+/**
+ * Sonidos que un tema puede reemplazar con un archivo. Los que no defina usan
+ * las notas generadas de `lib/sound/sound-effects.ts`.
+ */
+export type ThemeSoundName = SoundName;
 
 export interface ThemeMascot {
   /** Imagen con todos los cuadros de la animación en una sola fila. */

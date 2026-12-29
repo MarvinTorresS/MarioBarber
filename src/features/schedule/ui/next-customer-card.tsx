@@ -19,6 +19,7 @@ import { Notice } from "@/components/ui/notice";
 import { PixelButton, pixelButtonClasses } from "@/components/ui/pixel-button";
 import { PixelIcon } from "@/components/ui/pixel-icon";
 import { cn } from "@/lib/cn";
+import { playSound, unlockSound } from "@/lib/sound";
 
 import { markArrived } from "../actions";
 
@@ -63,10 +64,14 @@ function CustomerDetails({ next }: { next: NextCustomer }) {
 
   function handleArrived() {
     setError(null);
+    // El audio se habilita AHORA, dentro del toque; la moneda suena después,
+    // solo si el servidor confirma que se guardó.
+    unlockSound();
     // `startTransition` marca la llamada como "en curso" (`isPending`) mientras
     // el servidor responde y refresca la agenda.
     startTransition(async () => {
       const result = await markArrived(next.id);
+      playSound(result.ok ? "coin" : "error");
       if (!result.ok) setError(result.message);
     });
   }

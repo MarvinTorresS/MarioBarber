@@ -109,6 +109,34 @@ const ICONS = {
     ],
     legend: MONO,
   },
+  /** Altavoz con ondas (sonidos encendidos). */
+  "sound-on": {
+    rows: [
+      "...#......",
+      "..##...#..",
+      "####.#..#.",
+      "####..#.#.",
+      "####..#.#.",
+      "####.#..#.",
+      "..##...#..",
+      "...#......",
+    ],
+    legend: MONO,
+  },
+  /** El mismo altavoz con una equis (silencio). */
+  "sound-off": {
+    rows: [
+      "...#......",
+      "..##......",
+      "####.#...#",
+      "####..#.#.",
+      "####...#..",
+      "####..#.#.",
+      "..##.#...#",
+      "...#......",
+    ],
+    legend: MONO,
+  },
   eye: { rows: EYE, legend: MONO },
   "eye-off": { rows: EYE_OFF, legend: MONO },
   coin: {

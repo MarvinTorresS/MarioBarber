@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 
+import { ThemeSounds } from "@/components/ui/theme-sounds";
 import { requireBarber } from "@/features/auth/infrastructure/current-barber";
+import { getThemeManifest } from "@/theme";
 
 /**
  * Todo lo que está dentro de `(admin)` exige sesión de Mario.
@@ -23,6 +25,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         </p>
       }
     >
+      <ThemeSounds files={getThemeManifest().sounds} />
       <Gate>{children}</Gate>
     </Suspense>
   );

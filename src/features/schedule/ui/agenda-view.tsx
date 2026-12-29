@@ -20,11 +20,13 @@ import { PixelButton, PixelButtonLink } from "@/components/ui/pixel-button";
 import { PixelIcon } from "@/components/ui/pixel-icon";
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
+import { SoundToggle } from "@/components/ui/sound-toggle";
 import { logout } from "@/features/auth/actions";
 import type { ThemeMascot } from "@/theme/types";
 
 import type { DayAgenda } from "../domain/types";
 import { AgendaList } from "./agenda-list";
+import { BookedSound } from "./booked-sound";
 import { DayNav } from "./day-nav";
 import { formatHudDay, formatStartsIn, formatTime } from "./format";
 import { HudClock } from "./hud-clock";
@@ -56,7 +58,15 @@ export function AgendaView({
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <GameHeader scenery={<HeaderScenery />}>
+      <GameHeader
+        scenery={
+          <>
+            <HeaderScenery />
+            {/* Justo debajo del botón de pausa, que mide 3rem (48 px). */}
+            <SoundToggle className="pointer-events-auto absolute top-[calc(env(safe-area-inset-top)+3rem)] right-0 z-20" />
+          </>
+        }
+      >
         {/* Título para lectores de pantalla; a la vista, el HUD lo dice todo. */}
         <h1 className="sr-only">Agenda de {barberName}</h1>
         <div className="mx-auto flex w-full max-w-md items-center gap-3">
@@ -92,10 +102,13 @@ export function AgendaView({
       {/* pb-36: deja espacio para que el botón fijo no tape la última fila. */}
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-5 pt-4 pb-36">
         {booked?.kind === "appointment" && (
-          <Notice tone="success">
-            ¡Listo! {booked.appointment.customerName} quedó a las{" "}
-            {formatTime(booked.start)}.
-          </Notice>
+          <>
+            <BookedSound appointmentId={booked.appointment.id} />
+            <Notice tone="success">
+              ¡Listo! {booked.appointment.customerName} quedó a las{" "}
+              {formatTime(booked.start)}.
+            </Notice>
+          </>
         )}
 
         <DayNav date={agenda.date} isToday={agenda.isToday} />
