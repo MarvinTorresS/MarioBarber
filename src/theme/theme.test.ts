@@ -1,6 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { getThemeManifest, mergeThemeManifest, resolveAssetUrls } from ".";
+import {
+  getThemeManifest,
+  mergeThemeManifest,
+  resolveAssetUrls,
+  withHostedMascot,
+} from ".";
 import type { ThemeManifest } from "./types";
 
 // Prueba trivial de ejemplo: confirma que Vitest está bien configurado.
@@ -53,6 +58,35 @@ describe("resolveAssetUrls", () => {
 
     expect(resolved.logo).toBe("/themes/local/logo.png");
     expect(resolved.sounds?.jump).toBe("/themes/local/jump.mp3");
+  });
+});
+
+describe("withHostedMascot", () => {
+  const hostedUrl = "https://example.supabase.co/storage/mascot.webp";
+
+  it("replaces only the mascot with the hosted image", () => {
+    const themed = withHostedMascot(base, hostedUrl);
+
+    expect(themed.mascot).toMatchObject({
+      sprite: hostedUrl,
+      frameCount: 1,
+      rendering: "smooth",
+    });
+    expect(themed).toEqual({ ...base, mascot: themed.mascot });
+  });
+
+  it("keeps the theme mascot when there is no hosted image", () => {
+    expect(withHostedMascot(base, undefined)).toBe(base);
+    expect(withHostedMascot(base, "  ")).toBe(base);
+  });
+
+  it("ignores anything that is not an https address", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    expect(withHostedMascot(base, "mascot.webp")).toBe(base);
+    expect(withHostedMascot(base, "javascript:alert(1)")).toBe(base);
+
+    warn.mockRestore();
   });
 });
 

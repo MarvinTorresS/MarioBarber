@@ -100,11 +100,59 @@ function readThemeOverride(themeName: string): ThemeManifestOverride | null {
 }
 
 /**
+ * Cambia la mascota por una imagen alojada fuera del repositorio (por ejemplo,
+ * en Supabase Storage). Sirve para mostrar en la app publicada un dibujo
+ * privado que no se sube a git.
+ *
+ * Solo acepta direcciones `https:`. Si falta o es inválida, el tema queda como
+ * estaba: por un dibujo mal configurado no vale la pena tumbar la app.
+ */
+export function withHostedMascot(
+  manifest: ThemeManifest,
+  mascotUrl: string | undefined,
+): ThemeManifest {
+  const url = mascotUrl?.trim();
+  if (!url) return manifest;
+
+  if (!URL.canParse(url) || new URL(url).protocol !== "https:") {
+    console.warn(
+      "NEXT_PUBLIC_THEME_MASCOT_URL no es una dirección https válida; se usa la mascota del tema.",
+    );
+    return manifest;
+  }
+
+  return {
+    ...manifest,
+    mascot: {
+      // `href` ya viene codificada (sin espacios), lista para usarse en CSS.
+      sprite: new URL(url).href,
+      // Una ilustración suelta, no una hoja de cuadros: un solo cuadro.
+      frameWidth: 512,
+      frameCount: 1,
+      fps: 1,
+      rendering: "smooth",
+    },
+  };
+}
+
+/**
+ * Manifiesto que usa la app: el tema elegido con `NEXT_PUBLIC_THEME` y, si
+ * existe, la mascota de `NEXT_PUBLIC_THEME_MASCOT_URL`.
+ */
+export function getThemeManifest(themeName?: string): ThemeManifest {
+  return withHostedMascot(
+    loadThemeManifest(themeName),
+    // Escrita literal para que Next.js la reemplace al compilar (ver lib/env.ts).
+    process.env.NEXT_PUBLIC_THEME_MASCOT_URL,
+  );
+}
+
+/**
  * Devuelve el manifiesto del tema activo, completado con los valores de
  * 'default'. Si el tema pedido no existe o su nombre no es válido, se usa
  * 'default' tal cual.
  */
-export function getThemeManifest(
+function loadThemeManifest(
   themeName: string = process.env.NEXT_PUBLIC_THEME || DEFAULT_THEME,
 ): ThemeManifest {
   const base = resolveAssetUrls(
