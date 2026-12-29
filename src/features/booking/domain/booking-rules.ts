@@ -21,6 +21,36 @@ export const MIN_NOTICE_MINUTES = 60;
 export const BOOKING_WINDOW_DAYS = 30;
 
 /**
+ * Política de reserva: CUÁNDO se permite agendar según quién lo hace.
+ *
+ * El horario, los bloqueos y los choques son iguales para todos. Lo que cambia
+ * es el aviso mínimo y la ventana: a un cliente por internet le pedimos una
+ * hora de aviso, pero Mario tiene que poder anotar a quien acaba de entrar.
+ * Pasar la política como dato evita llenar `slots.ts` de `if (esMario)`.
+ */
+export type BookingPolicy = {
+  /**
+   * Minutos de aviso antes de que empiece el turno. Un número NEGATIVO permite
+   * turnos que ya empezaron (-30 = empezó hace 30 minutos o menos).
+   */
+  minNoticeMinutes: number;
+  /** Días hacia adelante que se pueden reservar; `null` = sin límite. */
+  windowDays: number | null;
+};
+
+/** Reserva del cliente por internet (paso 4 del proyecto). */
+export const ONLINE_BOOKING_POLICY: BookingPolicy = {
+  minNoticeMinutes: MIN_NOTICE_MINUTES,
+  windowDays: BOOKING_WINDOW_DAYS,
+};
+
+/** Cita que anota Mario: también el turno en curso, y sin límite de días. */
+export const ADMIN_BOOKING_POLICY: BookingPolicy = {
+  minNoticeMinutes: -SLOT_STEP_MINUTES,
+  windowDays: null,
+};
+
+/**
  * Zona horaria de la barbería. Costa Rica es UTC-6 todo el año (no usa horario
  * de verano), pero igual usamos el nombre IANA para no "quemar" el -6 en el código.
  */

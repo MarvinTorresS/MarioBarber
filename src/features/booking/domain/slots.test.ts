@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ADMIN_BOOKING_POLICY } from "./booking-rules";
 import {
   generateAvailableSlots,
   isSlotAvailable,
@@ -165,6 +166,44 @@ describe("generateAvailableSlots", () => {
     expect(
       generateAvailableSlots({ ...baseInput(), date: "16/12/2026" }),
     ).toEqual([]);
+  });
+});
+
+describe("generateAvailableSlots con la política de Mario", () => {
+  function adminInput() {
+    return { ...baseInput(), policy: ADMIN_BOOKING_POLICY };
+  }
+
+  it("ofrece el turno en curso, para quien llega sin cita", () => {
+    const times = toCrTimes(
+      generateAvailableSlots({ ...adminInput(), now: cr(DAY, "10:05") }),
+    );
+    // A las 10:05 todavía se puede anotar el de 10:00, pero ya no el de 09:30.
+    expect(times[0]).toBe("10:00");
+  });
+
+  it("no limita a 30 días hacia adelante", () => {
+    const slots = generateAvailableSlots({
+      ...adminInput(),
+      date: "2027-01-20",
+    });
+    expect(slots).toHaveLength(6);
+  });
+
+  it("igual respeta los choques con otras citas", () => {
+    const times = toCrTimes(
+      generateAvailableSlots({
+        ...adminInput(),
+        appointments: [
+          {
+            startsAt: cr(DAY, "10:00"),
+            endsAt: cr(DAY, "10:30"),
+            status: "confirmed",
+          },
+        ],
+      }),
+    );
+    expect(times).not.toContain("10:00");
   });
 });
 

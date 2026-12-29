@@ -4,10 +4,10 @@ import { addDays, addMinutes } from "date-fns";
 import { businessTimeOnDay, parseBusinessDate } from "./business-time";
 import {
   ACTIVE_STATUSES,
-  BOOKING_WINDOW_DAYS,
   BUSINESS_TIME_ZONE,
-  MIN_NOTICE_MINUTES,
+  ONLINE_BOOKING_POLICY,
   SLOT_STEP_MINUTES,
+  type BookingPolicy,
 } from "./booking-rules";
 import type {
   ExistingAppointment,
@@ -52,13 +52,15 @@ type SlotCheckInput = {
   blocks: readonly TimeBlock[];
   appointments: readonly ExistingAppointment[];
   now: Date;
+  /** Si no se indica, se aplica la más estricta: la del cliente en línea. */
+  policy?: BookingPolicy;
 };
 
 /**
  * ¿Se puede reservar exactamente este intervalo?
  *
- * Se usa al generar la lista de turnos y también servirá para volver a
- * validar en el servidor justo antes de guardar una cita: nunca hay que
+ * Se usa al generar la lista de turnos y también para volver a validar en
+ * el servidor justo antes de guardar una cita (`book-appointment.ts`): nunca hay que
  * confiar en que el turno que el cliente eligió en pantalla sigue libre.
  */
 export function isSlotAvailable({
@@ -67,21 +69,25 @@ export function isSlotAvailable({
   blocks,
   appointments,
   now,
+  policy = ONLINE_BOOKING_POLICY,
 }: SlotCheckInput): boolean {
   // Un intervalo vacío o al revés no es un turno válido.
   if (slot.end.getTime() <= slot.start.getTime()) return false;
 
-  // Aviso mínimo: el turno debe empezar al menos MIN_NOTICE_MINUTES después de ahora.
-  if (slot.start.getTime() < addMinutes(now, MIN_NOTICE_MINUTES).getTime())
-    return false;
+  // Aviso mínimo: con 60, el turno debe empezar al menos una hora después de
+  // ahora; con un valor negativo se acepta uno que empezó hace poco.
+  const earliestStart = addMinutes(now, policy.minNoticeMinutes);
+  if (slot.start.getTime() < earliestStart.getTime()) return false;
 
-  // Ventana de reserva: no se aceptan turnos más allá de BOOKING_WINDOW_DAYS días.
+  // Ventana de reserva: no se aceptan turnos más allá de `windowDays` días.
   // Se suma en la zona de la barbería para que "30 días" sean días de calendario de CR.
-  const windowEnd = addDays(
-    new TZDate(now.getTime(), BUSINESS_TIME_ZONE),
-    BOOKING_WINDOW_DAYS,
-  );
-  if (slot.start.getTime() > windowEnd.getTime()) return false;
+  if (policy.windowDays !== null) {
+    const windowEnd = addDays(
+      new TZDate(now.getTime(), BUSINESS_TIME_ZONE),
+      policy.windowDays,
+    );
+    if (slot.start.getTime() > windowEnd.getTime()) return false;
+  }
 
   // El turno tiene que caber completo dentro del horario de ese día (hora de CR).
   const localStart = new TZDate(slot.start.getTime(), BUSINESS_TIME_ZONE);
@@ -119,6 +125,8 @@ type GenerateSlotsInput = {
   blocks: readonly TimeBlock[];
   appointments: readonly ExistingAppointment[];
   now: Date;
+  /** Si no se indica, se aplica la más estricta: la del cliente en línea. */
+  policy?: BookingPolicy;
 };
 
 /**
@@ -135,6 +143,7 @@ export function generateAvailableSlots({
   blocks,
   appointments,
   now,
+  policy = ONLINE_BOOKING_POLICY,
 }: GenerateSlotsInput): Date[] {
   const day = parseBusinessDate(date);
   if (!day || serviceDurationMinutes <= 0) return [];
@@ -154,7 +163,9 @@ export function generateAvailableSlots({
     start = addMinutes(start, SLOT_STEP_MINUTES)
   ) {
     const slot = { start, end: addMinutes(start, serviceDurationMinutes) };
-    if (isSlotAvailable({ slot, workingHours, blocks, appointments, now })) {
+    if (
+      isSlotAvailable({ slot, workingHours, blocks, appointments, now, policy })
+    ) {
       // Convertimos a un Date "normal" para no filtrar TZDate fuera del dominio.
       slots.push(new Date(start.getTime()));
     }
