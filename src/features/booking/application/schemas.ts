@@ -34,6 +34,11 @@ export const createAppointmentInputSchema = z
         typeof value === "string" && value.trim() === "" ? undefined : value,
       costaRicaPhoneSchema.optional(),
     ),
+    // Llega cuando Mario toca un cliente sugerido. Vacío = cliente nuevo.
+    customerId: z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z.uuid("Cliente inválido").optional(),
+    ),
     serviceId: z.uuid("Servicio inválido"),
     // Fecha y hora ISO 8601 con zona horaria (ej. "2026-12-16T15:00:00Z" o "...-06:00").
     // Exigimos la zona para que nunca haya duda de a qué instante se refiere.

@@ -57,6 +57,14 @@ describe("createAppointmentInputSchema", () => {
     expect(result.customerPhone).toBeUndefined();
   });
 
+  it("trata un customerId vacío como cliente nuevo", () => {
+    const result = createAppointmentInputSchema.parse({
+      ...valid,
+      customerId: "",
+    });
+    expect(result.customerId).toBeUndefined();
+  });
+
   it("exige el teléfono si la reserva es online", () => {
     const result = createAppointmentInputSchema.safeParse({
       ...valid,
@@ -73,6 +81,7 @@ describe("createAppointmentInputSchema", () => {
     ["teléfono con letras", { customerPhone: "8888-88a8" }],
     ["teléfono de otro país", { customerPhone: "+1 555 123 4567" }],
     ["serviceId que no es uuid", { serviceId: "corte" }],
+    ["customerId que no es uuid", { customerId: "carlos" }],
     ["fecha sin zona horaria", { startsAt: "2026-12-16T09:00:00" }],
     ["fecha inválida", { startsAt: "mañana a las 9" }],
     ["source desconocido", { source: "whatsapp" }],
