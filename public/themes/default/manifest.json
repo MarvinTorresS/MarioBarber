@@ -7,7 +7,11 @@
     "frameCount": 4,
     "fps": 8
   },
-  "sounds": {},
+  "sounds": {
+  "booked": "sounds/booked.mp3",
+  "coin": "sounds/coin.mp3",
+  "error": "sounds/error.mp3"
+},
   "colors": {
     "primary": "#D92233",
     "accent": "#1E6FD9",
