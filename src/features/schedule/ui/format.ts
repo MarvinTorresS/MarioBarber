@@ -66,6 +66,11 @@ export function formatCrc(amount: number): string {
   return crcFormat.format(amount);
 }
 
+/** "88881111" → "8888 1111", como se dicta en Costa Rica. */
+export function formatPhone(phone: string): string {
+  return phone.replace(/^(\d{4})(\d{4})$/, "$1 $2");
+}
+
 /** Minutos entre dos instantes, redondeados. */
 export function minutesBetween(start: Date, end: Date): number {
   return Math.round((end.getTime() - start.getTime()) / 60_000);

@@ -38,7 +38,8 @@ async function AgendaLoader({
   const now = await getRequestTime();
 
   // `?date=2026-12-18` muestra otro día; si falta o es inválido, hoy.
-  const { date: requested } = await searchParams;
+  // `&booked=<id>` llega al terminar de agendar, para confirmar esa cita.
+  const { date: requested, booked } = await searchParams;
   const date =
     typeof requested === "string" && isValidBusinessDate(requested)
       ? requested
@@ -58,6 +59,7 @@ async function AgendaLoader({
       barberName={barber.name}
       mascot={getThemeManifest().mascot}
       now={now}
+      bookedId={typeof booked === "string" ? booked : null}
     />
   );
 }

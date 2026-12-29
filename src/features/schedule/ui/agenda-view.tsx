@@ -19,6 +19,7 @@ import { HeaderScenery } from "@/components/ui/header-scenery";
 import { PixelButton, PixelButtonLink } from "@/components/ui/pixel-button";
 import { PixelIcon } from "@/components/ui/pixel-icon";
 import { Card } from "@/components/ui/card";
+import { Notice } from "@/components/ui/notice";
 import { logout } from "@/features/auth/actions";
 import type { ThemeMascot } from "@/theme/types";
 
@@ -35,6 +36,8 @@ type AgendaViewProps = {
   barberName: string;
   mascot: ThemeMascot;
   now: Date;
+  /** Cita recién agendada: se confirma con un aviso. */
+  bookedId: string | null;
 };
 
 export function AgendaView({
@@ -42,8 +45,14 @@ export function AgendaView({
   barberName,
   mascot,
   now,
+  bookedId,
 }: AgendaViewProps) {
   const { summary } = agenda;
+  // Los datos del aviso salen de la agenda, no de la URL: si alguien inventa un
+  // id, no lo encuentra y no se muestra nada.
+  const booked = agenda.rows.find(
+    (row) => row.kind === "appointment" && row.appointment.id === bookedId,
+  );
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -82,6 +91,13 @@ export function AgendaView({
 
       {/* pb-36: deja espacio para que el botón fijo no tape la última fila. */}
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-5 pt-4 pb-36">
+        {booked?.kind === "appointment" && (
+          <Notice tone="success">
+            ¡Listo! {booked.appointment.customerName} quedó a las{" "}
+            {formatTime(booked.start)}.
+          </Notice>
+        )}
+
         <DayNav date={agenda.date} isToday={agenda.isToday} />
 
         {agenda.isToday && agenda.isOpen && (

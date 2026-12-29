@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatDayLabel,
   formatHudDay,
+  formatPhone,
   formatStartsIn,
   formatTime,
   minutesBetween,
@@ -49,5 +50,11 @@ describe("minutesBetween", () => {
         new Date("2026-12-21T17:00:00Z"),
       ),
     ).toBe(60);
+  });
+});
+
+describe("formatPhone", () => {
+  it("separa los 8 dígitos en dos grupos", () => {
+    expect(formatPhone("88881111")).toBe("8888 1111");
   });
 });
