@@ -23,6 +23,12 @@ describe("getOnlineBookingEnv", () => {
   it("dice qué variable falta", () => {
     expect(() => getOnlineBookingEnv({})).toThrow(/SUPABASE_SECRET_KEY/);
   });
+
+  it("rechaza la clave pública puesta en el lugar de la secreta", () => {
+    expect(() =>
+      getOnlineBookingEnv({ SUPABASE_SECRET_KEY: "sb_publishable_abc" }),
+    ).toThrow(/SUPABASE_SECRET_KEY/);
+  });
 });
 
 describe("getVapidEnv", () => {

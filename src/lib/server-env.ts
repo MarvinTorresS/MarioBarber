@@ -13,7 +13,13 @@ type RawEnv = Record<string, string | undefined>;
 const SEED_BARBER_ID = "00000000-0000-4000-8000-000000000001";
 
 const onlineBookingSchema = z.object({
-  SUPABASE_SECRET_KEY: z.string().trim().min(1),
+  // Confundirla con la pública da un "permission denied" difícil de entender:
+  // Supabase la acepta, pero entra como visitante (`anon`). Mejor avisar aquí.
+  SUPABASE_SECRET_KEY: z
+    .string()
+    .trim()
+    .min(1)
+    .refine((key) => !key.startsWith("sb_publishable_")),
   BOOKING_BARBER_ID: z.preprocess((value) => value || SEED_BARBER_ID, z.guid()),
 });
 
