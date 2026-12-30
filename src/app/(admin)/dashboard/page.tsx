@@ -8,7 +8,9 @@ import {
 import { getDayAgenda } from "@/features/schedule/application/get-day-agenda";
 import { SupabaseAgendaRepository } from "@/features/schedule/infrastructure/supabase-agenda-repository";
 import { AgendaView } from "@/features/schedule/ui/agenda-view";
+import { NotificationSettings } from "@/features/notifications/ui/notification-settings";
 import { getRequestTime } from "@/lib/request-time";
+import { getVapidEnv } from "@/lib/server-env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getThemeManifest } from "@/theme";
 
@@ -53,6 +55,10 @@ async function AgendaLoader({
   // `date` ya se validó, así que esto no debería pasar; si pasa, se dice claro.
   if (!agenda) throw new Error(`Fecha de agenda inválida: ${date}`);
 
+  // La clave PÚBLICA sí puede ir al navegador: con ella el teléfono sabe que los
+  // avisos vienen de esta app. Sin claves configuradas, la tarjeta no sale.
+  const vapidPublicKey = getVapidEnv()?.publicKey;
+
   return (
     <AgendaView
       agenda={agenda}
@@ -60,6 +66,11 @@ async function AgendaLoader({
       mascot={getThemeManifest().mascot}
       now={now}
       bookedId={typeof booked === "string" ? booked : null}
+      notifications={
+        vapidPublicKey && (
+          <NotificationSettings vapidPublicKey={vapidPublicKey} />
+        )
+      }
     />
   );
 }

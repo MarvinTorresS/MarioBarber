@@ -3,7 +3,10 @@ import { Suspense } from "react";
 
 import { ThemeSounds } from "@/components/ui/theme-sounds";
 import { requireBarber } from "@/features/auth/infrastructure/current-barber";
+import { panelMetadata } from "@/lib/panel-metadata";
 import { getThemeManifest } from "@/theme";
+
+export const metadata = panelMetadata;
 
 /**
  * Todo lo que está dentro de `(admin)` exige sesión de Mario.
