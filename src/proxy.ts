@@ -103,13 +103,14 @@ export const config = {
      * - _next/static (JS y CSS compilados)
      * - _next/image (imágenes optimizadas)
      * - favicon.ico
-     * - sw.js y *.webmanifest (service worker y ficha de la app)
+     * - sw.js, *.webmanifest y panel-icon/ (service worker, ficha e ícono de la
+     *   app instalada)
      * - archivos de imagen o sonido (svg, png, jpg, jpeg, gif, webp, avif, ico,
      *   mp3, wav, ogg)
      * Esos archivos no necesitan sesión y así no pagamos una llamada a
      * Supabase por cada uno.
      * El valor debe ser un texto fijo: Next lo analiza al compilar.
      */
-    "/((?!_next/static|_next/image|favicon.ico|sw.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|mp3|wav|ogg|webmanifest)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sw.js|panel-icon/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|mp3|wav|ogg|webmanifest)$).*)",
   ],
 };

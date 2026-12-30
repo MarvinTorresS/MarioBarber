@@ -11,6 +11,7 @@ import { useEffect, useState, useTransition } from "react";
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
 import { PixelButton } from "@/components/ui/pixel-button";
+import { playSound } from "@/lib/sound";
 
 import { removePushSubscription, savePushSubscription } from "../actions";
 import {
@@ -52,9 +53,12 @@ export function NotificationSettings({
     if (!("serviceWorker" in navigator)) return;
     const { serviceWorker } = navigator;
     // El service worker avisa cuando entra una cita: si Mario tiene la agenda
-    // abierta, se actualiza sola.
+    // abierta, se actualiza sola y suena igual que al agendar. Si la app no está
+    // a la vista no suena aquí: de eso se encarga el tono del teléfono.
     const handleMessage = (event: MessageEvent) => {
-      if (event.data?.type === "agenda-changed") router.refresh();
+      if (event.data?.type !== "agenda-changed") return;
+      router.refresh();
+      if (document.visibilityState === "visible") playSound("booked");
     };
     serviceWorker.addEventListener("message", handleMessage);
     return () => serviceWorker.removeEventListener("message", handleMessage);

@@ -27,10 +27,10 @@ export function GET() {
     background_color: colors.background,
     theme_color: colors.accent,
     icons: [
-      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      { src: "/panel-icon/192", sizes: "192x192", type: "image/png" },
+      { src: "/panel-icon/512", sizes: "512x512", type: "image/png" },
       {
-        src: "/icons/icon-512.png",
+        src: "/panel-icon/512",
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",

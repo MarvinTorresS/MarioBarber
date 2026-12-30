@@ -19,7 +19,7 @@ self.addEventListener("push", (event) => {
     Promise.all([
       self.registration.showNotification(message.title ?? "Mario Barber", {
         body: message.body,
-        icon: "/icons/icon-192.png",
+        icon: "/panel-icon/192",
         badge: "/icons/badge-96.png",
         data: { url: message.url ?? "/dashboard" },
       }),

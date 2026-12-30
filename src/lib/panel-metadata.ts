@@ -8,5 +8,5 @@ import type { Metadata } from "next";
 export const panelMetadata: Metadata = {
   manifest: "/panel.webmanifest",
   appleWebApp: { capable: true, title: "Mario Barber" },
-  icons: { apple: "/icons/apple-touch-icon.png" },
+  icons: { apple: "/panel-icon/180" },
 };
