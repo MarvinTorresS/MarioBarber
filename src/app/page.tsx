@@ -9,7 +9,7 @@ import { HOME_AFTER_LOGIN } from "@/lib/auth-routes";
  * (src/proxy.ts) detiene la visita a la agenda y la manda a /login; así la
  * regla de "quién entra" vive en un solo lugar.
  *
- * En el paso 4 esta ruta será la portada pública para los clientes.
+ * Los clientes no pasan por aquí: su enlace es /booking.
  */
 export default function HomePage() {
   redirect(HOME_AFTER_LOGIN);

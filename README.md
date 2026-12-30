@@ -5,7 +5,7 @@ Reemplaza el bloc de notas donde el barbero anotaba las citas: los clientes
 eligen un turno libre en segundos, los choques de horario se vuelven imposibles
 y el barbero administra la agenda del día desde cualquier dispositivo.
 
-> Estado: arranque del proyecto. Consulta la [hoja de ruta](#hoja-de-ruta) para
+> Estado: agenda, panel y reserva en línea funcionando. Consulta la [hoja de ruta](#hoja-de-ruta) para
 > ver lo que sigue.
 
 ## Funcionalidades (planeadas)
@@ -54,7 +54,8 @@ src/
       application/         #   casos de uso
       infrastructure/      #   persistencia y servicios externos
       ui/                  #   componentes de React
-    schedule/              # horario de atención y disponibilidad (mismas capas)
+    schedule/              # agenda del día de Mario (mismas capas)
+    notifications/         # avisos push al teléfono de Mario (mismas capas)
   theme/                   # contrato y cargador de temas
   lib/                     # utilidades compartidas
 db/migrations/             # migraciones de la base de datos
@@ -65,6 +66,14 @@ public/themes/default/     # tema por defecto: manifiesto, logo, sprite, sonidos
 Cada funcionalidad sigue una organización por capas, de modo que las reglas de
 negocio (por ejemplo, "dos citas no se pueden traslapar") viven en `domain/` y
 se pueden probar con pruebas unitarias sin Next.js ni base de datos.
+
+### Reserva en línea y seguridad
+
+El cliente no tiene cuenta, así que su reserva pasa siempre por el servidor, que
+usa la clave secreta de Supabase con permisos mínimos (`0004_online_booking.sql`).
+El navegador nunca lee tablas con datos de otros clientes. Los choques los evita
+la base de datos con una restricción `EXCLUDE`, aunque dos personas reserven el
+mismo turno en el mismo segundo.
 
 ### Temas
 
@@ -80,11 +89,15 @@ Requisitos: Node.js 20.19 o superior y npm.
 
 ```bash
 npm install
-cp .env.example .env.local
+cp .env.example .env.local   # y rellena los valores
 npm run dev
 ```
 
-Abre http://localhost:3000.
+Antes de abrir la app, ejecuta en el SQL Editor de Supabase los archivos de
+`db/migrations/` en orden y luego `db/seed.sql`.
+
+- http://localhost:3000 lleva al panel de Mario (pide iniciar sesión).
+- http://localhost:3000/booking es la página pública de reservas.
 
 > La carpeta `node_modules/` no se versiona: `npm install` la genera a partir
 > de `package.json` y `package-lock.json`.
