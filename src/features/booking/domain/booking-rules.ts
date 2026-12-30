@@ -44,6 +44,17 @@ export const ONLINE_BOOKING_POLICY: BookingPolicy = {
   windowDays: BOOKING_WINDOW_DAYS,
 };
 
+/**
+ * Topes de la reserva en línea. La página es pública y no pide cuenta, así que
+ * sin topes una sola persona (o un programa) podría llenar la agenda.
+ */
+export const ONLINE_BOOKING_LIMITS = {
+  /** Citas pendientes por teléfono. Son 3 porque una familia puede compartirlo. */
+  maxUpcomingPerPhone: 3,
+  /** Reservas en línea de TODOS los clientes en una hora. */
+  maxPerHour: 30,
+} as const;
+
 /** Cita que anota Mario: también el turno en curso, y sin límite de días. */
 export const ADMIN_BOOKING_POLICY: BookingPolicy = {
   minNoticeMinutes: -SLOT_STEP_MINUTES,

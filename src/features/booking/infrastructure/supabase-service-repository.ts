@@ -35,17 +35,30 @@ function toService(row: ServiceRow): Service {
 }
 
 export class SupabaseServiceRepository implements ServiceRepository {
-  constructor(private readonly supabase: SupabaseClient) {}
+  /**
+   * `barberId` es obligatorio en la práctica cuando se usa la clave secreta
+   * (reserva en línea): esa clave no pasa por RLS y vería los servicios de
+   * cualquier barbero. Con la sesión de Mario, RLS ya limita a los suyos.
+   */
+  constructor(
+    private readonly supabase: SupabaseClient,
+    private readonly barberId?: string,
+  ) {}
 
   async listActive(): Promise<Service[]> {
     // Filtramos is_active = true aunque RLS ya oculte los inactivos a los
     // visitantes: si quien consulta es el barbero (que por RLS ve todos), este
     // método debe seguir devolviendo solo los activos, como promete su nombre.
-    const { data, error } = await this.supabase
+    let query = this.supabase
       .from("services")
       .select("id, name, duration_minutes, price_crc, is_active")
-      .eq("is_active", true)
-      .overrideTypes<ServiceRow[], { merge: false }>();
+      .eq("is_active", true);
+    if (this.barberId) query = query.eq("barber_id", this.barberId);
+
+    const { data, error } = await query.overrideTypes<
+      ServiceRow[],
+      { merge: false }
+    >();
 
     if (error) {
       // Se agrega contexto para que en los logs se sepa qué falló y dónde.

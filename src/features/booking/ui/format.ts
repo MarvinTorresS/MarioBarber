@@ -1,5 +1,6 @@
 /**
- * Formatos de fecha y dinero para la agenda, siempre en hora de Costa Rica.
+ * Formatos de fecha y dinero, siempre en hora de Costa Rica. Los usan el panel
+ * de Mario y la reserva en línea.
  *
  * Son funciones puras (fáciles de probar) y viven en `ui` porque solo deciden
  * CÓMO se ve un dato, no reglas del negocio.

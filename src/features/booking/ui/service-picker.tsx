@@ -1,6 +1,6 @@
 import { PixelIcon } from "@/components/ui/pixel-icon";
 
-import type { ServiceOption } from "./form-model";
+import type { ServiceOption } from "./service-options";
 
 type ServicePickerProps = {
   services: ServiceOption[];

@@ -300,4 +300,16 @@ describe("isSlotAvailable", () => {
       }),
     ).toBe(true);
   });
+
+  it("rechaza una hora fuera de la grilla de 30 minutos", () => {
+    expect(
+      isSlotAvailable({
+        slot: { start: cr(DAY, "10:07"), end: cr(DAY, "10:37") },
+        workingHours: WEDNESDAY_9_TO_12,
+        blocks: [],
+        appointments: [],
+        now: NOW,
+      }),
+    ).toBe(false);
+  });
 });

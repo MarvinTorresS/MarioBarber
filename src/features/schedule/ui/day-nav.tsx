@@ -11,7 +11,7 @@ import { PixelIcon } from "@/components/ui/pixel-icon";
 import { pixelButtonClasses } from "@/components/ui/pixel-button";
 import { addBusinessDays } from "@/features/booking/domain/business-time";
 
-import { formatDayLabel } from "./format";
+import { formatDayLabel } from "@/features/booking/ui/format";
 
 function dayHref(date: string | null): string {
   return date ? `/dashboard?date=${date}` : "/dashboard";

@@ -2,7 +2,7 @@
 
 /**
  * Elegir el día: flechas para mañana o pasado, y un toque en la fecha para
- * abrir el calendario del propio teléfono, que Mario ya sabe usar.
+ * abrir el calendario del propio teléfono, que todos ya saben usar.
  */
 import { useRef } from "react";
 
@@ -10,20 +10,24 @@ import { PixelButton } from "@/components/ui/pixel-button";
 import { PixelIcon } from "@/components/ui/pixel-icon";
 import { addBusinessDays } from "@/features/booking/domain/business-time";
 
-import { formatDayLabel } from "../format";
+import { formatDayLabel } from "./format";
 
 type DayPickerProps = {
   date: string;
   /** Hoy en Costa Rica: no se puede agendar antes. */
   today: string;
+  /** Último día que se puede elegir; sin él, no hay límite. */
+  lastDate?: string;
   onChange: (date: string) => void;
 };
 
-export function DayPicker({ date, today, onChange }: DayPickerProps) {
+export function DayPicker({ date, today, lastDate, onChange }: DayPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   function goTo(next: string | null) {
-    if (next && next >= today) onChange(next);
+    // "YYYY-MM-DD" se ordena bien como texto, así que se puede comparar directo.
+    if (!next || next < today || (lastDate && next > lastDate)) return;
+    onChange(next);
   }
 
   function openCalendar() {
@@ -65,6 +69,7 @@ export function DayPicker({ date, today, onChange }: DayPickerProps) {
           aria-label="Día de la cita"
           value={date}
           min={today}
+          max={lastDate}
           onClick={openCalendar}
           onChange={(event) => goTo(event.target.value)}
           className="absolute inset-0 size-full cursor-pointer opacity-0"
@@ -74,6 +79,7 @@ export function DayPicker({ date, today, onChange }: DayPickerProps) {
       <PixelButton
         size="icon"
         aria-label="Día siguiente"
+        disabled={lastDate !== undefined && date >= lastDate}
         onClick={() => goTo(addBusinessDays(date, 1))}
       >
         <PixelIcon name="arrow" />

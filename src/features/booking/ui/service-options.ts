@@ -7,7 +7,7 @@
  */
 import type { DayAvailability } from "@/features/booking/application/get-day-availability";
 
-import { formatCrc, formatTime } from "../format";
+import { formatCrc, formatTime } from "./format";
 
 export type SlotOption = {
   /** Instante ISO: es el valor que se envía. */

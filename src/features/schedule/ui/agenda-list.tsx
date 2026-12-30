@@ -12,7 +12,7 @@ import { PixelIcon } from "@/components/ui/pixel-icon";
 import { cn } from "@/lib/cn";
 
 import type { AgendaRow } from "../domain/types";
-import { formatTime, minutesBetween } from "./format";
+import { formatTime, minutesBetween } from "@/features/booking/ui/format";
 
 export function AgendaList({ rows }: { rows: AgendaRow[] }) {
   return (

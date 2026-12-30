@@ -15,7 +15,7 @@ import {
 } from "@/features/booking/domain/business-time";
 import { SupabaseServiceRepository } from "@/features/booking/infrastructure/supabase-service-repository";
 import { SupabaseAgendaRepository } from "@/features/schedule/infrastructure/supabase-agenda-repository";
-import { toServiceOptions } from "@/features/schedule/ui/new-appointment/form-model";
+import { toServiceOptions } from "@/features/booking/ui/service-options";
 import { NewAppointmentForm } from "@/features/schedule/ui/new-appointment/new-appointment-form";
 import { getRequestTime } from "@/lib/request-time";
 import { createSupabaseServerClient } from "@/lib/supabase/server";

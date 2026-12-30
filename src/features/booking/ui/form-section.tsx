@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
 /**
- * Una pregunta del formulario ("¿Cuándo?", "¿Qué se hace?", "¿Quién viene?").
+ * Una pregunta del formulario ("¿Cuándo?", "¿Qué se hace?"...). La comparten el
+ * formulario de Mario y el de los clientes.
  *
  * `fieldset` + `legend` es la forma semántica de agrupar controles: el lector
  * de pantalla dice la pregunta antes de leer cada opción.
@@ -17,7 +18,7 @@ export function FormSection({
 }) {
   return (
     <fieldset
-      // `data-invalid` lo usa el formulario para llevar a Mario al error, y
+      // `data-invalid` lo usa el formulario para llevar a la persona al error, y
       // `tabIndex={-1}` permite enfocar el grupo desde código (no con Tab).
       data-invalid={error ? true : undefined}
       tabIndex={-1}

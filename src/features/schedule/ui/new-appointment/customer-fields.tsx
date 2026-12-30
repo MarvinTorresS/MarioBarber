@@ -13,7 +13,7 @@ import { PixelInput } from "@/components/ui/pixel-input";
 import type { Customer } from "@/features/booking/domain/types";
 
 import type { NewAppointmentState } from "../../actions";
-import { formatPhone } from "../format";
+import { formatPhone } from "@/features/booking/ui/format";
 import { useCustomerSearch } from "./use-customer-search";
 
 type SearchField = "name" | "phone";

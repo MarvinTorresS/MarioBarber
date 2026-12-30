@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { createAppointmentInputSchema } from "./schemas";
+import {
+  createAppointmentInputSchema,
+  onlineBookingInputSchema,
+} from "./schemas";
 
 /** Entrada válida de referencia; cada test cambia un solo campo. */
 const valid = {
@@ -88,6 +91,29 @@ describe("createAppointmentInputSchema", () => {
   ])("rechaza: %s", (_label, override) => {
     expect(
       createAppointmentInputSchema.safeParse({ ...valid, ...override }).success,
+    ).toBe(false);
+  });
+});
+
+describe("onlineBookingInputSchema", () => {
+  it("descarta los campos que un visitante no puede decidir", () => {
+    const result = onlineBookingInputSchema.parse({
+      ...valid,
+      source: "admin",
+      customerId: "3f1c2a4e-8b7d-4c6a-9e2f-1a2b3c4d5e6f",
+    });
+    expect(Object.keys(result).toSorted()).toEqual([
+      "customerName",
+      "customerPhone",
+      "serviceId",
+      "startsAt",
+    ]);
+  });
+
+  it("exige el teléfono", () => {
+    expect(
+      onlineBookingInputSchema.safeParse({ ...valid, customerPhone: "" })
+        .success,
     ).toBe(false);
   });
 });

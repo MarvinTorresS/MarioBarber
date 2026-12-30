@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { toServiceOptions } from "./form-model";
+import { toServiceOptions } from "./service-options";
 
 describe("toServiceOptions", () => {
   it("escribe la hora de Costa Rica y separa mañana y tarde", () => {

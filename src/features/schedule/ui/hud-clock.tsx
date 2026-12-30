@@ -11,7 +11,7 @@
  */
 import { useEffect, useState } from "react";
 
-import { formatTime } from "./format";
+import { formatTime } from "@/features/booking/ui/format";
 
 const TICK_MS = 15_000;
 

@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ADMIN_BOOKING_POLICY } from "../domain/booking-rules";
 import type { ExistingAppointment } from "../domain/types";
-import { getDayAvailability } from "./get-day-availability";
+import {
+  findFirstAvailableDay,
+  getDayAvailability,
+} from "./get-day-availability";
 
 // El 21 de diciembre de 2026 es lunes.
 const MONDAY = "2026-12-21";
@@ -75,5 +78,34 @@ describe("getDayAvailability", () => {
       await getDayAvailability(deps, { ...options, date: "2026-02-30" }),
     ).toBeNull();
     expect(deps.availability.listWorkingHours).not.toHaveBeenCalled();
+  });
+});
+
+describe("findFirstAvailableDay", () => {
+  const search = { now: NOW, policy: ADMIN_BOOKING_POLICY };
+
+  it("se queda en el día pedido si tiene turnos", async () => {
+    const day = await findFirstAvailableDay(fakeDeps(), {
+      ...search,
+      from: MONDAY,
+    });
+    expect(day?.date).toBe(MONDAY);
+  });
+
+  it("salta al siguiente día con turnos, hasta una semana después", async () => {
+    // En esta prueba solo se trabaja los lunes: desde el martes hay que buscar
+    // hasta el lunes siguiente.
+    const day = await findFirstAvailableDay(fakeDeps(), {
+      ...search,
+      from: "2026-12-22",
+    });
+    expect(day?.date).toBe("2026-12-28");
+  });
+
+  it("devuelve el día pedido si no hay nada en toda la semana", async () => {
+    const deps = fakeDeps();
+    deps.availability.listWorkingHours.mockResolvedValue([]);
+    const day = await findFirstAvailableDay(deps, { ...search, from: MONDAY });
+    expect(day?.date).toBe(MONDAY);
   });
 });

@@ -21,13 +21,23 @@ const costaRicaPhoneSchema = z
   )
   .pipe(z.string().regex(/^\d{8}$/, "El teléfono debe tener 8 dígitos"));
 
+const customerNameSchema = z
+  .string()
+  .trim()
+  .min(2, "El nombre debe tener al menos 2 caracteres")
+  .max(60, "El nombre no puede pasar de 60 caracteres");
+
+const serviceIdSchema = z.uuid("Servicio inválido");
+
+// Fecha y hora ISO 8601 con zona horaria (ej. "2026-12-16T15:00:00Z" o "...-06:00").
+// Exigimos la zona para que nunca haya duda de a qué instante se refiere.
+const startsAtSchema = z.iso
+  .datetime({ offset: true, message: "Fecha y hora inválidas" })
+  .transform((value) => new Date(value));
+
 export const createAppointmentInputSchema = z
   .object({
-    customerName: z
-      .string()
-      .trim()
-      .min(2, "El nombre debe tener al menos 2 caracteres")
-      .max(60, "El nombre no puede pasar de 60 caracteres"),
+    customerName: customerNameSchema,
     // Un campo vacío del formulario llega como "": lo tratamos como "sin teléfono".
     customerPhone: z.preprocess(
       (value) =>
@@ -39,12 +49,8 @@ export const createAppointmentInputSchema = z
       (value) => (value === "" ? undefined : value),
       z.uuid("Cliente inválido").optional(),
     ),
-    serviceId: z.uuid("Servicio inválido"),
-    // Fecha y hora ISO 8601 con zona horaria (ej. "2026-12-16T15:00:00Z" o "...-06:00").
-    // Exigimos la zona para que nunca haya duda de a qué instante se refiere.
-    startsAt: z.iso
-      .datetime({ offset: true, message: "Fecha y hora inválidas" })
-      .transform((value) => new Date(value)),
+    serviceId: serviceIdSchema,
+    startsAt: startsAtSchema,
     // admin = la registró Mario desde su panel; online = la hizo el cliente desde la web.
     source: z.enum(["admin", "online"]),
   })
@@ -64,3 +70,17 @@ export const createAppointmentInputSchema = z
 export type CreateAppointmentInput = z.output<
   typeof createAppointmentInputSchema
 >;
+
+/**
+ * Lo que manda un cliente desde la página pública. A propósito NO tiene `source`
+ * ni `customerId`: lo que no está en el esquema, Zod lo descarta. Aquí el
+ * teléfono es obligatorio, porque es la única forma de contactar al cliente.
+ */
+export const onlineBookingInputSchema = z.object({
+  customerName: customerNameSchema,
+  customerPhone: costaRicaPhoneSchema,
+  serviceId: serviceIdSchema,
+  startsAt: startsAtSchema,
+});
+
+export type OnlineBookingInput = z.output<typeof onlineBookingInputSchema>;

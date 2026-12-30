@@ -9,7 +9,7 @@
  * Aquí NO se usa la fuente pixel: en ella el 2, el 5 y el 8 se parecen, y
  * confundir las 12:00 con las 18:00 sería una cita mal puesta.
  */
-import type { SlotOption } from "./form-model";
+import type { SlotOption } from "./service-options";
 
 const PERIODS = [
   { id: "morning", label: "Mañana" },

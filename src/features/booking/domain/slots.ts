@@ -102,6 +102,13 @@ export function isSlotAvailable({
     return false;
   }
 
+  // Solo se ofrecen inicios en la grilla (09:00, 09:30...). La pantalla nunca
+  // manda otra cosa, pero una petición hecha a mano sí podría pedir las 10:07 y
+  // dejar huecos inservibles en la agenda.
+  const minutesFromOpening =
+    (slot.start.getTime() - opening.getTime()) / 60_000;
+  if (minutesFromOpening % SLOT_STEP_MINUTES !== 0) return false;
+
   // No puede chocar con un bloqueo (almuerzo, vacaciones...).
   const hitsBlock = blocks.some((block) =>
     rangesOverlap(slot, { start: block.startsAt, end: block.endsAt }),

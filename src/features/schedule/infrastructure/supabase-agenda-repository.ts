@@ -5,24 +5,17 @@
  * conoce las tablas y los nombres de columnas (snake_case). Hacia afuera solo
  * entrega tipos del dominio (camelCase).
  */
-import type { SupabaseClient } from "@supabase/supabase-js";
-
 import type {
   AppointmentStatus,
-  TimeBlock,
   TimeRange,
-  Weekday,
-  WorkingHours,
 } from "@/features/booking/domain/types";
+import {
+  dbError,
+  SupabaseAvailabilityRepository,
+} from "@/features/booking/infrastructure/supabase-availability-repository";
 
 import type { AgendaRepository } from "../application/ports";
 import type { AgendaAppointment } from "../domain/types";
-
-type WorkingHoursRow = {
-  weekday: number;
-  start_time: string;
-  end_time: string;
-};
 
 type AppointmentRow = {
   id: string;
@@ -33,12 +26,6 @@ type AppointmentRow = {
   // Relaciones "muchos a uno": PostgREST devuelve un objeto (o null).
   customer: { name: string; phone: string | null } | null;
   service: { name: string } | null;
-};
-
-type TimeBlockRow = {
-  starts_at: string;
-  ends_at: string;
-  reason: string | null;
 };
 
 /**
@@ -68,33 +55,17 @@ function toAppointment(row: AppointmentRow): AgendaAppointment {
   };
 }
 
-export class SupabaseAgendaRepository implements AgendaRepository {
-  /**
-   * Recibe el `barberId` además del cliente. RLS ya limita los datos a Mario,
-   * pero filtrar también por barbero es "defensa en profundidad" y deja el
-   * código listo para cuando haya más de un barbero.
-   */
-  constructor(
-    private readonly supabase: SupabaseClient,
-    private readonly barberId: string,
-  ) {}
-
-  async listWorkingHours(): Promise<WorkingHours[]> {
-    const { data, error } = await this.supabase
-      .from("working_hours")
-      .select("weekday, start_time, end_time")
-      .eq("barber_id", this.barberId)
-      .overrideTypes<WorkingHoursRow[], { merge: false }>();
-    if (error) throw dbError("el horario", error);
-
-    return data.map((row) => ({
-      weekday: row.weekday as Weekday,
-      startTime: row.start_time,
-      endTime: row.end_time,
-    }));
-  }
-
-  async listAppointments(range: TimeRange): Promise<AgendaAppointment[]> {
+/**
+ * El horario y los bloqueos se leen igual que en la reserva en línea, así que se
+ * heredan. Lo que cambia es la cita: Mario ve también cliente, servicio y precio.
+ */
+export class SupabaseAgendaRepository
+  extends SupabaseAvailabilityRepository
+  implements AgendaRepository
+{
+  override async listAppointments(
+    range: TimeRange,
+  ): Promise<AgendaAppointment[]> {
     // "Se cruza con el día" = empieza antes de que el día termine Y termina
     // después de que el día empieza (la misma idea de `rangesOverlap`).
     const { data, error } = await this.supabase
@@ -108,23 +79,6 @@ export class SupabaseAgendaRepository implements AgendaRepository {
     if (error) throw dbError("las citas", error);
 
     return data.map(toAppointment);
-  }
-
-  async listBlocks(range: TimeRange): Promise<TimeBlock[]> {
-    const { data, error } = await this.supabase
-      .from("time_blocks")
-      .select("starts_at, ends_at, reason")
-      .eq("barber_id", this.barberId)
-      .lt("starts_at", range.end.toISOString())
-      .gt("ends_at", range.start.toISOString())
-      .overrideTypes<TimeBlockRow[], { merge: false }>();
-    if (error) throw dbError("los bloqueos", error);
-
-    return data.map((row) => ({
-      startsAt: new Date(row.starts_at),
-      endsAt: new Date(row.ends_at),
-      reason: row.reason ?? undefined,
-    }));
   }
 
   async markCompleted(appointmentId: string): Promise<boolean> {
@@ -141,14 +95,4 @@ export class SupabaseAgendaRepository implements AgendaRepository {
 
     return data.length > 0;
   }
-}
-
-function dbError(
-  what: string,
-  error: { message: string },
-  verb = "cargar",
-): Error {
-  return new Error(`No se pudo ${verb} ${what}: ${error.message}`, {
-    cause: error,
-  });
 }

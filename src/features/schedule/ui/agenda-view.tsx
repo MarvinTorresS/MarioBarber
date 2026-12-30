@@ -28,7 +28,11 @@ import type { DayAgenda } from "../domain/types";
 import { AgendaList } from "./agenda-list";
 import { BookedSound } from "./booked-sound";
 import { DayNav } from "./day-nav";
-import { formatHudDay, formatStartsIn, formatTime } from "./format";
+import {
+  formatHudDay,
+  formatStartsIn,
+  formatTime,
+} from "@/features/booking/ui/format";
 import { HudClock } from "./hud-clock";
 import { NextCustomerCard, type NextCustomer } from "./next-customer-card";
 import { WavingMascot } from "./waving-mascot";
@@ -40,6 +44,11 @@ type AgendaViewProps = {
   now: Date;
   /** Cita recién agendada: se confirma con un aviso. */
   bookedId: string | null;
+  /**
+   * Tarjeta para activar los avisos. Llega ya armada desde la página: la agenda
+   * le da un lugar sin depender de `features/notifications`.
+   */
+  notifications?: ReactNode;
 };
 
 export function AgendaView({
@@ -48,6 +57,7 @@ export function AgendaView({
   mascot,
   now,
   bookedId,
+  notifications,
 }: AgendaViewProps) {
   const { summary } = agenda;
   // Los datos del aviso salen de la agenda, no de la URL: si alguien inventa un
@@ -133,6 +143,8 @@ export function AgendaView({
         )}
 
         <AgendaList rows={agenda.rows} />
+
+        {notifications}
 
         <form action={logout} className="pt-4">
           <PixelButton type="submit" variant="secondary" size="lg">

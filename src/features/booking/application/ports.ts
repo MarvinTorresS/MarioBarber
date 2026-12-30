@@ -69,3 +69,11 @@ export interface CustomerDirectory {
   /** Clientes cuyo nombre o teléfono coincide con el texto. */
   search(query: string, limit: number): Promise<Customer[]>;
 }
+
+/** Cuántas reservas en línea hay, para aplicar los topes de la página pública. */
+export interface OnlineBookingCounter {
+  /** Citas en línea confirmadas de ese teléfono que empiezan después de `now`. */
+  countUpcomingByPhone(phone: string, now: Date): Promise<number>;
+  /** Reservas en línea hechas desde ese momento, incluidas las canceladas. */
+  countCreatedSince(since: Date): Promise<number>;
+}

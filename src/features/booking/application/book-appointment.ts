@@ -1,8 +1,8 @@
 /**
  * Caso de uso: agendar una cita.
  *
- * Lo usa hoy el panel de Mario, y en el paso 4 lo usará la reserva en línea:
- * cambian la política y el `source`, no las reglas.
+ * Lo usan el panel de Mario y la reserva en línea (`book-online.ts`): cambian la
+ * política y el `source`, no las reglas.
  *
  * Nunca confía en la pantalla. El navegador solo manda QUÉ servicio y A QUÉ
  * hora; la duración y el precio se leen de la base, y la disponibilidad se
@@ -12,6 +12,7 @@ import { addMinutes } from "date-fns";
 
 import type { BookingPolicy } from "../domain/booking-rules";
 import { isSlotAvailable } from "../domain/slots";
+import type { Service } from "../domain/types";
 import type {
   AppointmentWriter,
   AvailabilityRepository,
@@ -26,20 +27,20 @@ import type { CreateAppointmentInput } from "./schemas";
  * inesperado (por ejemplo, que no haya conexión con la base).
  */
 export type BookAppointmentResult =
-  | { ok: true; appointmentId: string }
+  | { ok: true; appointmentId: string; service: Service }
   | {
       ok: false;
       reason: "service_unavailable" | "slot_unavailable" | "customer_not_found";
     };
 
-type Dependencies = {
+export type BookAppointmentDeps = {
   services: ServiceRepository;
   availability: AvailabilityRepository;
   appointments: AppointmentWriter;
 };
 
 export async function bookAppointment(
-  deps: Dependencies,
+  deps: BookAppointmentDeps,
   input: CreateAppointmentInput,
   { now, policy }: { now: Date; policy: BookingPolicy },
 ): Promise<BookAppointmentResult> {
@@ -66,7 +67,7 @@ export async function bookAppointment(
   // Entre la revisión de arriba y este guardado pasan unos milisegundos en los
   // que otra persona podría tomar el turno. Ese caso lo atrapa la restricción
   // `appointments_no_overlap` de la base, y `save` lo devuelve como resultado.
-  return deps.appointments.save({
+  const saved = await deps.appointments.save({
     serviceId: service.id,
     startsAt: slot.start,
     endsAt: slot.end,
@@ -78,4 +79,5 @@ export async function bookAppointment(
       phone: input.customerPhone,
     },
   });
+  return saved.ok ? { ...saved, service } : saved;
 }

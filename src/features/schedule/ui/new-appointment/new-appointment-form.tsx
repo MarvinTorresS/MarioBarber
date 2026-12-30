@@ -21,17 +21,15 @@ import {
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
 import { PixelButton } from "@/components/ui/pixel-button";
-import { cn } from "@/lib/cn";
+import { formatDayLabel, formatHudDay } from "@/features/booking/ui/format";
+import { FormSection } from "@/features/booking/ui/form-section";
+import type { ServiceOption } from "@/features/booking/ui/service-options";
+import { ServicePicker } from "@/features/booking/ui/service-picker";
+import { TimePicker } from "@/features/booking/ui/time-picker";
 import { playSound, unlockSound } from "@/lib/sound";
 
 import { createAppointment, type NewAppointmentState } from "../../actions";
-import { formatDayLabel, formatHudDay } from "../format";
 import { CustomerFields } from "./customer-fields";
-import { DayPicker } from "./day-picker";
-import type { ServiceOption } from "./form-model";
-import { FormSection } from "./form-section";
-import { ServicePicker } from "./service-picker";
-import { TimeSlotPicker } from "./time-slot-picker";
 
 export type NewAppointmentFormProps = {
   date: string;
@@ -153,38 +151,17 @@ function AppointmentForm({
             </PixelButton>
           </Card>
         ) : (
-          <div className="flex flex-col gap-4">
-            <DayPicker date={date} today={today} onChange={changeDay} />
-            {/* Mientras llegan los turnos del otro día, los viejos se apagan y
-                no se pueden tocar. */}
-            <div
-              aria-busy={isChangingDay}
-              inert={isChangingDay}
-              className={cn(
-                "transition-opacity duration-150",
-                isChangingDay && "opacity-40",
-              )}
-            >
-              {lostSlot && (
-                <p role="status" className="mb-3 text-lg font-bold">
-                  Esa hora ya no está disponible para este servicio. Elige otra.
-                </p>
-              )}
-              {service.slots.length > 0 ? (
-                <TimeSlotPicker
-                  slots={service.slots}
-                  selected={slot?.startsAt ?? null}
-                  onSelect={setPickedStart}
-                />
-              ) : (
-                <p className="rounded-2xl border-[3px] border-dashed border-muted px-4 py-5 text-lg">
-                  {isOpen
-                    ? "No quedan turnos libres este día. Prueba con otro."
-                    : "Este día no se trabaja. Prueba con otro."}
-                </p>
-              )}
-            </div>
-          </div>
+          <TimePicker
+            date={date}
+            today={today}
+            isOpen={isOpen}
+            slots={service.slots}
+            selected={slot?.startsAt ?? null}
+            lostSlot={lostSlot}
+            isChangingDay={isChangingDay}
+            onChangeDay={changeDay}
+            onSelect={setPickedStart}
+          />
         )}
       </FormSection>
 

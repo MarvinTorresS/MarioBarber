@@ -63,7 +63,11 @@ describe("bookAppointment", () => {
     const deps = fakeDeps();
     const result = await bookAppointment(deps, input, context);
 
-    expect(result).toEqual({ ok: true, appointmentId: "new-id" });
+    expect(result).toMatchObject({
+      ok: true,
+      appointmentId: "new-id",
+      service: { name: "Corte y barba" },
+    });
     expect(deps.appointments.save).toHaveBeenCalledWith({
       serviceId: SERVICE_ID,
       startsAt: cr("10:00"),
